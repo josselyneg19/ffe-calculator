@@ -849,7 +849,7 @@ function parseTextSmart(text){
   // Detect furniture tags like SF-01, AF-10, WS-3
   const TAG_RE=/\b([A-Z]{2,3}[\s-]?\d{1,3}[A-Za-z]?)\b/;
   // Blacklist: tech abbreviations + Verve model code prefixes that match the pattern but aren't furniture tags
-  const TAG_BLACKLIST=new Set(['RJ','CAT','USB','LED','TV','PC','AC','DC','VGA','IO','IP','ID','HX','DX','TS','CME','WS']);
+  const TAG_BLACKLIST=new Set(['RJ','CAT','USB','LED','TV','PC','AC','DC','VGA','IO','IP','ID','HX','DX','TS','CME','WS','WK','OF']);
 
   // Find all tag positions in line order
   const tagPositions=[];
