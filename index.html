@@ -1,1160 +1,1747 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FFE Installation Calculator</title>
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-  <style>
-    :root {
-      --color-primary: #1e293b;
-      --color-primary-light: #334155;
-      --color-accent: #3b82f6;
-      --color-accent-hover: #2563eb;
-      --color-bg: #f1f5f9;
-      --color-card: #ffffff;
-      --color-text: #1e293b;
-      --color-text-muted: #64748b;
-      --color-border: #e2e8f0;
-      --color-row-alt: #f8fafc;
-      --color-grand: #0f172a;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFE Installation Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --primary:#1e293b;--primary-light:#334155;--accent:#3b82f6;--accent-hover:#2563eb;
+  --bg:#f1f5f9;--card:#ffffff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --row-alt:#f8fafc;--grand:#0f172a;--warn:#f59e0b;--warn-bg:#fef3c7;--warn-text:#92400e;
+  --green:#16a34a;--red:#dc2626;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;color:var(--text);background:var(--bg)}
+.app-header{background:var(--primary);color:#fff;padding:28px 24px 24px;text-align:center}
+.app-header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-0.5px}
+.app-header .subtitle{margin:4px 0 0;font-size:14px;color:#94a3b8}
+.container{max-width:1040px;margin:0 auto;padding:24px 16px 88px}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:24px;margin-bottom:20px}
+.card-title{margin:0 0 16px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:flex;align-items:center;gap:10px}
 
-    *, *::before, *::after { box-sizing: border-box; }
+/* TABS */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:20px}
+.tab-btn{padding:8px 18px;border:none;background:none;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:4px 4px 0 0;transition:color .2s,border-color .2s}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}.tab-panel.active{display:block}
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-      color: var(--color-text);
-      background: var(--color-bg);
-    }
+/* INPUTS */
+input[type=number],input[type=text],select{
+  padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;
+  font-family:inherit;color:var(--text);background:#fff;transition:border-color .2s,box-shadow .2s
+}
+input[type=number]:focus,input[type=text]:focus,select:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.15)
+}
+input[type=number]{-moz-appearance:textfield;text-align:right}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.input-group{display:flex;align-items:center;position:relative}
+.prefix{position:absolute;left:10px;color:var(--muted);font-size:13px;pointer-events:none}
+.input-group input[type=number]{padding-left:22px}
+.suffix{position:absolute;right:10px;color:var(--muted);font-size:13px;pointer-events:none}
+.input-group.has-suffix input[type=number]{padding-right:24px}
 
-    .app-header {
-      background: var(--color-primary);
-      color: #fff;
-      padding: 28px 24px 24px;
-      text-align: center;
-    }
-    .app-header h1 {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-    .app-header .subtitle {
-      margin: 4px 0 0;
-      font-size: 14px;
-      color: #94a3b8;
-      font-weight: 400;
-    }
+/* BUTTONS */
+.btn{padding:10px 22px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--border);color:var(--text)}.btn-secondary:hover{background:#cbd5e1}
+.btn-danger{background:#fee2e2;color:var(--red)}.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-icon{padding:6px 10px;background:none;border:none;cursor:pointer;color:var(--muted);border-radius:6px;font-size:16px;line-height:1}
+.btn-icon:hover{background:var(--border);color:var(--text)}
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 24px 16px 48px;
-    }
+/* GRID */
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.col{flex:1;min-width:160px}
+.col-auto{flex:0 0 auto}
+label.field-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
 
-    .card {
-      background: var(--color-card);
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-    .card h2 {
-      margin: 0 0 16px;
-      font-size: 16px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--color-text-muted);
-    }
+/* COST BREAKDOWN CARD */
+.cost-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.cost-box{background:var(--bg);border-radius:8px;padding:14px 16px}
+.cost-box .cb-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:4px}
+.cost-box .cb-value{font-size:20px;font-weight:800;color:var(--text)}
+.cost-box .cb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.cost-box.highlight{background:#eff6ff}.cost-box.highlight .cb-value{color:var(--accent)}
 
-    /* Fixed Fees */
-    .fee-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--color-border);
-    }
-    .fee-row:last-of-type { border-bottom: none; }
-    .fee-row label {
-      font-weight: 500;
-      font-size: 15px;
-    }
-    .input-group {
-      display: flex;
-      align-items: center;
-      position: relative;
-    }
-    .currency-prefix {
-      position: absolute;
-      left: 10px;
-      color: var(--color-text-muted);
-      font-size: 14px;
-      pointer-events: none;
-    }
-    input[type="number"] {
-      width: 120px;
-      padding: 8px 12px 8px 24px;
-      border: 1px solid var(--color-border);
-      border-radius: 6px;
-      font-size: 15px;
-      font-family: inherit;
-      text-align: right;
-      color: var(--color-text);
-      transition: border-color 0.2s, box-shadow 0.2s;
-      background: #fff;
-    }
-    input[type="number"]:focus {
-      outline: none;
-      border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] { -moz-appearance: textfield; }
+/* PRODUCTS TABLE */
+.products-header{display:grid;grid-template-columns:1fr 120px 100px 70px;gap:8px;padding:0 0 8px;border-bottom:2px solid var(--primary);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.products-header span:not(:first-child){text-align:right}
+.product-row{display:grid;grid-template-columns:1fr 120px 100px 70px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.product-row.alt-row{background:var(--row-alt);margin:0 -24px;padding:8px 24px}
+.cat-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.info-tip{position:relative;display:inline-flex;align-items:center}
+.info-tip .tip-icon{width:15px;height:15px;border-radius:50%;background:var(--muted);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:default;flex-shrink:0;user-select:none}
+.info-tip .tip-box{display:none;position:absolute;left:20px;top:50%;transform:translateY(-50%);background:#1e293b;color:#f1f5f9;font-size:12px;font-weight:400;line-height:1.5;padding:10px 13px;border-radius:8px;width:240px;box-shadow:0 4px 16px rgba(0,0,0,0.25);z-index:999;pointer-events:none}
+.info-tip .tip-box::before{content:'';position:absolute;right:100%;top:50%;transform:translateY(-50%);border:6px solid transparent;border-right-color:#1e293b}
+.info-tip:hover .tip-box{display:block}
+.cat-detail{font-size:11px;color:var(--muted)}
+.cell-right{justify-self:end}
+.line-total{text-align:right;font-weight:700;font-size:14px;min-width:90px}
+.line-total.active{color:var(--accent-hover)}
+.labour-cost{text-align:right;font-size:12px;color:var(--green);font-weight:600}
+.subtotal-row{display:flex;justify-content:flex-end;gap:24px;padding-top:12px;margin-top:8px;border-top:2px solid var(--border);font-weight:700;font-size:15px}
 
-    .subtotal-row {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 16px;
-      padding-top: 14px;
-      margin-top: 8px;
-      border-top: 2px solid var(--color-border);
-      font-weight: 600;
-      font-size: 15px;
-    }
-    .subtotal-row .amount {
-      min-width: 120px;
-      text-align: right;
-    }
+/* FEES */
+.fee-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.fee-row:last-of-type{border-bottom:none}
+.fee-label{font-weight:600;font-size:14px}
+.fee-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.fee-input-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.fee-hint{font-size:11px;color:var(--muted);text-align:right}
+.fee-override{border-color:var(--warn)!important;box-shadow:0 0 0 3px rgba(245,158,11,.18)!important}
 
-    /* Products */
-    .products-header {
-      display: grid;
-      grid-template-columns: 1fr 140px 90px 130px;
-      gap: 12px;
-      padding: 0 0 10px;
-      border-bottom: 2px solid var(--color-primary);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--color-text-muted);
-    }
-    .products-header span:nth-child(2),
-    .products-header span:nth-child(3),
-    .products-header span:nth-child(4) {
-      text-align: right;
-    }
+/* SUMMARY */
+.summary-row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px solid var(--border)}
+.summary-row:last-of-type{border-bottom:none}
+.summary-row .amt{font-weight:700;min-width:110px;text-align:right}
+.summary-row.indent{padding-left:16px;color:var(--muted)}
+.grand-row{display:flex;justify-content:space-between;padding:16px 0 4px;margin-top:8px;border-top:3px solid var(--grand);font-size:22px;font-weight:800}
+.grand-row .amt{color:var(--primary);min-width:140px;text-align:right}
+.margin-row{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:12px;padding:12px 16px;background:var(--bg);border-radius:8px}
+.margin-row label{font-size:13px;color:var(--muted);font-weight:600}
 
-    .product-row {
-      display: grid;
-      grid-template-columns: 1fr 140px 90px 130px;
-      gap: 12px;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--color-border);
-    }
-    .product-row:nth-child(even) {
-      background: var(--color-row-alt);
-      margin: 0 -24px;
-      padding: 10px 24px;
-    }
-    .product-row .category-name {
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .product-row .price-cell { justify-self: end; }
-    .product-row .qty-cell { justify-self: end; }
-    .product-row .qty-cell input {
-      width: 70px;
-      padding-left: 12px;
-    }
-    .product-row .line-total {
-      text-align: right;
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--color-text);
-      min-width: 100px;
-      display: block;
-    }
-    .product-row .line-total.has-value {
-      color: var(--color-accent-hover);
-    }
+/* STICKY GRAND TOTAL BAR */
+#sticky-total-bar{position:fixed;bottom:0;left:0;right:0;background:var(--primary);color:#fff;z-index:200;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 -2px 12px rgba(0,0,0,.22);transition:opacity .2s}
+#sticky-total-bar .stb-left{display:flex;flex-direction:column;gap:2px}
+#sticky-total-bar .stb-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+#sticky-total-bar .stb-items{font-size:11px;color:#64748b}
+#sticky-total-bar .stb-amount{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px}
 
-    /* Summary */
-    .summary-section .summary-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      font-size: 15px;
-    }
-    .summary-section .summary-row .amount {
-      font-weight: 600;
-      min-width: 120px;
-      text-align: right;
-    }
-    .grand-total-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 16px 0 4px;
-      margin-top: 8px;
-      border-top: 3px solid var(--color-grand);
-      font-size: 22px;
-      font-weight: 800;
-    }
-    .grand-total-row .amount {
-      color: var(--color-primary);
-      min-width: 140px;
-      text-align: right;
-    }
+/* CUSTOM ITEMS */
+.custom-item-row{display:grid;grid-template-columns:1fr 110px 90px 60px 28px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.custom-item-row input[type=text]{font-size:13px;padding:5px 8px;height:32px}
+.custom-item-row input[type=number]{font-size:13px;padding:5px 8px;height:32px;text-align:right}
+.custom-line-total{text-align:right;font-weight:700;font-size:14px;color:var(--accent-hover);padding-right:2px}
+.btn-del-custom{background:none;border:none;cursor:pointer;color:#94a3b8;font-size:18px;line-height:1;padding:0;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.btn-del-custom:hover{color:var(--red);background:#fee2e2}
+#add-custom-wrap{padding:10px 0 2px}
 
-    /* Buttons */
-    .actions {
-      display: flex;
-      gap: 12px;
-      justify-content: flex-end;
-      margin-top: 8px;
-    }
-    .btn {
-      padding: 12px 28px;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary {
-      background: var(--color-accent);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--color-accent-hover); }
-    .btn-secondary {
-      background: var(--color-border);
-      color: var(--color-text);
-    }
-    .btn-secondary:hover { background: #cbd5e1; }
+/* MODE TOGGLE */
+.mode-toggle-bar{display:flex;gap:0;margin-bottom:16px;background:var(--bg);border:2px solid var(--border);border-radius:10px;padding:4px;width:fit-content}
+.mode-btn{padding:8px 22px;border:none;border-radius:7px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--muted);transition:background .18s,color .18s,box-shadow .18s}
+.mode-btn.active{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.10)}
+.delivery-mode .products-header .delivery-hide{display:none!important}
+.delivery-mode .product-row .delivery-hide{visibility:hidden}
+.delivery-mode #install-items-title::after{content:' — Delivery Only';color:var(--muted);font-size:11px;font-weight:400;text-transform:none;letter-spacing:0}
 
-    /* ========== Drop Zone ========== */
-    .drop-zone {
-      border: 2px dashed var(--color-border);
-      border-radius: 10px;
-      padding: 36px 24px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .drop-zone:hover,
-    .drop-zone:focus-visible {
-      border-color: var(--color-accent);
-      background: rgba(59,130,246,0.04);
-    }
-    .drop-zone.drag-over {
-      border-color: var(--color-accent);
-      background: rgba(59,130,246,0.08);
-      border-style: solid;
-    }
-    .drop-zone-icon {
-      color: var(--color-text-muted);
-      margin-bottom: 10px;
-    }
-    .drop-zone-text {
-      margin: 0 0 4px;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--color-text);
-    }
-    .drop-zone-subtext {
-      margin: 0 0 8px;
-      font-size: 14px;
-      color: var(--color-text-muted);
-    }
-    .file-browse-btn {
-      background: none;
-      border: none;
-      color: var(--color-accent);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
-      font-family: inherit;
-      text-decoration: underline;
-    }
-    .file-browse-btn:hover { color: var(--color-accent-hover); }
-    .drop-zone-formats {
-      margin: 0;
-      font-size: 12px;
-      color: var(--color-text-muted);
-    }
+/* AFTER HOURS */
+.ah-toggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg)}
+.ah-toggle input{width:15px;height:15px;accent-color:var(--accent)}
+.ah-active{border-color:var(--accent);background:#eff6ff;color:var(--accent)}
 
-    /* ========== Import Progress ========== */
-    .import-progress {
-      padding: 16px 0 0;
-    }
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .progress-header span {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--color-text);
-    }
-    .progress-cancel {
-      background: none;
-      border: none;
-      font-size: 20px;
-      color: var(--color-text-muted);
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1;
-    }
-    .progress-cancel:hover { color: var(--color-text); }
-    .progress-bar-track {
-      height: 6px;
-      background: var(--color-border);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--color-accent);
-      border-radius: 3px;
-      transition: width 0.3s ease;
-    }
-    .progress-detail {
-      margin: 8px 0 0;
-      font-size: 13px;
-      color: var(--color-text-muted);
-    }
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
 
-    /* ========== Confirmation Modal ========== */
-    .import-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-    }
-    .import-modal-overlay[hidden] { display: none; }
-    .import-modal {
-      background: var(--color-card);
-      border-radius: 14px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-      max-width: 560px;
-      width: 100%;
-      max-height: 80vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .import-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 24px 16px;
-      border-bottom: 1px solid var(--color-border);
-    }
-    .import-modal-header h3 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .modal-close {
-      background: none;
-      border: none;
-      font-size: 24px;
-      color: var(--color-text-muted);
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1;
-    }
-    .modal-close:hover { color: var(--color-text); }
-    .import-modal-body {
-      padding: 16px 24px;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .import-modal-info {
-      margin: 0 0 12px;
-      font-size: 14px;
-      color: var(--color-text-muted);
-    }
-    .import-result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--color-border);
-      font-size: 14px;
-    }
-    .import-result-row:last-child { border-bottom: none; }
-    .import-result-category { font-weight: 500; }
-    .import-result-qty {
-      font-weight: 700;
-      color: var(--color-accent);
-      min-width: 40px;
-      text-align: right;
-    }
-    .import-modal-unmatched {
-      margin: 12px 0 0;
-      padding: 12px;
-      background: #fef3c7;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #92400e;
-      line-height: 1.4;
-    }
-    .import-modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 12px;
-      padding: 16px 24px 20px;
-      border-top: 1px solid var(--color-border);
-    }
+/* ZONE BUILDER */
+.zone-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.zone-row:last-of-type{border-bottom:none}
+.zone-name{flex:0 0 180px;font-weight:600;font-size:13px}
+.zone-floors{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.floor-chip{padding:4px 10px;border-radius:99px;border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:#fff;transition:all .15s}
+.floor-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 
-    /* ========== Mobile ========== */
-    @media (max-width: 768px) {
-      .app-header h1 { font-size: 22px; }
-      .container { padding: 16px 12px 40px; }
-      .card { padding: 16px; }
+/* DROP ZONE */
+.drop-zone{border:2px dashed var(--border);border-radius:10px;padding:32px 24px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(59,130,246,.04)}
+.dz-text{margin:8px 0 4px;font-size:15px;font-weight:600}
+.dz-sub{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.dz-browse{background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;font-size:13px;font-family:inherit}
+.dz-formats{font-size:11px;color:var(--muted);margin:0}
 
-      .products-header { display: none; }
+/* PROGRESS */
+.import-progress{padding:16px 0 0}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;font-weight:600}
+.prog-cancel{background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;padding:0 4px}
+.prog-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:var(--accent);border-radius:3px;transition:width .3s}
+.prog-detail{margin:8px 0 0;font-size:12px;color:var(--muted)}
 
-      .product-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        padding: 14px 0;
-      }
-      .product-row:nth-child(even) {
-        margin: 0 -16px;
-        padding: 14px 16px;
-      }
-      .product-row .category-name {
-        grid-column: 1 / -1;
-        font-weight: 600;
-        font-size: 15px;
-        margin-bottom: 4px;
-      }
-      .product-row .price-cell { justify-self: start; }
-      .product-row .qty-cell { justify-self: end; }
-      .product-row .line-total {
-        grid-column: 1 / -1;
-        text-align: right;
-        font-size: 14px;
-        padding-top: 4px;
-      }
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal-overlay[hidden]{display:none}
+.modal{background:var(--card);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-width:560px;width:100%;max-height:80vh;display:flex;flex-direction:column}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px 16px;border-bottom:1px solid var(--border)}
+.modal-head h3{margin:0;font-size:18px;font-weight:700}
+.modal-close{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
+.modal-body{padding:16px 24px;overflow-y:auto;flex:1}
+.modal-foot{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px 20px;border-top:1px solid var(--border)}
+.import-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.import-row:last-child{border-bottom:none}
+.import-qty{font-weight:700;color:var(--accent)}
+.unmatched-box{margin:12px 0 0;padding:12px;background:var(--warn-bg);border-radius:8px;font-size:12px;color:var(--warn-text)}
 
-      .fee-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-      }
-      .fee-row label { font-size: 14px; }
+/* REVIEW MODAL */
+.review-modal-box{background:var(--card);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-width:680px;width:100%;max-height:88vh;display:flex;flex-direction:column}
+.review-section-hd{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:10px 0 6px;color:var(--muted);border-top:1px solid var(--border);margin-top:6px}
+.review-section-hd.first-hd{border-top:none;margin-top:0;padding-top:2px}
+.review-item{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:7px;background:#fff;transition:opacity .15s}
+.review-item.ri-confident{border-left:3px solid var(--green)}
+.review-item.ri-uncertain{border-left:3px solid var(--warn)}
+.review-item.ri-unrecognized{border-left:3px solid #94a3b8}
+.review-item.ri-excluded{opacity:.38}
+.ri-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.ri-tag{display:inline-flex;padding:2px 8px;border-radius:99px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.ri-desc{font-size:12px;color:var(--muted);flex:1;line-height:1.4;word-break:break-word}
+.ri-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rcat-sel{flex:1;min-width:160px;font-size:13px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-family:inherit;color:var(--text);background:#fff}
+.ri-qty-wrap{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.ri-qty-wrap input{width:56px;text-align:center;padding:5px 6px;font-size:13px;border:1px solid var(--border);border-radius:6px}
+.ri-include-wrap{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);white-space:nowrap;user-select:none}
+.ri-include-wrap input{width:14px;height:14px;accent-color:var(--accent)}
 
-      .actions {
-        flex-direction: column;
-      }
-      .btn { width: 100%; text-align: center; }
+/* MANUAL ADD ROW */
+.manual-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0 2px}
+.manual-add-row input[type=text]{flex:2;min-width:160px;padding:6px 9px;font-size:13px;border:1px solid var(--border);border-radius:6px;font-family:inherit}
+.manual-add-row input[type=number]{width:60px;padding:6px 6px;font-size:13px;text-align:center;border:1px solid var(--border);border-radius:6px;font-family:inherit}
+.manual-add-row select{flex:1;min-width:160px;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:inherit;background:#fff}
+.skip-warning{background:var(--warn-bg);color:var(--warn-text);border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.skip-warning button{background:none;border:none;cursor:pointer;font-size:15px;color:var(--warn-text);padding:0;line-height:1}
 
-      .grand-total-row { font-size: 18px; }
+/* ACTIONS */
+.actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 
-      .drop-zone { padding: 28px 16px; }
-      .drop-zone-icon { width: 36px; height: 36px; }
-      .import-modal { max-height: 90vh; }
-      .import-modal-header { padding: 16px; }
-      .import-modal-body { padding: 12px 16px; }
-      .import-modal-footer {
-        padding: 12px 16px 16px;
-        flex-direction: column;
-      }
-      .import-modal-footer .btn { width: 100%; text-align: center; }
-    }
+/* SAVED QUOTES */
+.saved-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.saved-row:last-of-type{border-bottom:none}
+.saved-name{flex:1;font-weight:600}
+.saved-date{color:var(--muted);font-size:12px;min-width:110px}
+.saved-total{font-weight:700;min-width:90px;text-align:right}
+.empty-state{text-align:center;padding:32px;color:var(--muted);font-size:14px}
 
-    /* ========== Print ========== */
-    @media print {
-      body { background: #fff; }
-      .app-header {
-        background: #fff;
-        color: var(--color-primary);
-        padding: 16px 0;
-        border-bottom: 3px solid var(--color-primary);
-      }
-      .app-header .subtitle { color: var(--color-text-muted); }
-      .container { padding: 0; }
-      .card {
-        box-shadow: none;
-        border: 1px solid #ddd;
-        break-inside: avoid;
-      }
-      .actions { display: none; }
-      input[type="number"] {
-        border: none;
-        background: transparent;
-        box-shadow: none;
-        padding: 0;
-        width: auto;
-        min-width: 80px;
-      }
-      .product-row:nth-child(even) {
-        background: #f9f9f9;
-      }
-      #import-section, .import-modal-overlay { display: none !important; }
-    }
-  </style>
+/* TOOLTIP */
+.tooltip-wrap{position:relative;display:inline-flex}
+.tooltip-icon{width:16px;height:16px;border-radius:50%;background:var(--muted);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:help;margin-left:4px;flex-shrink:0}
+.tooltip-text{display:none;position:absolute;bottom:calc(100%+6px);left:50%;transform:translateX(-50%);background:var(--grand);color:#fff;font-size:11px;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:10;pointer-events:none;width:max-content;max-width:260px;white-space:normal;text-align:center}
+.tooltip-wrap:hover .tooltip-text{display:block}
+
+@media(max-width:768px){
+  .products-header{display:none}
+  .product-row{grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}
+  .product-row.alt-row{margin:0 -16px;padding:12px 16px}
+  .product-row .cat-name{grid-column:1/-1;font-size:14px}
+  .product-row .line-total{grid-column:1/-1;text-align:right}
+  .product-row .labour-cost{grid-column:1/-1;text-align:right}
+  .cost-grid{grid-template-columns:1fr}
+  .fee-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .actions{flex-direction:column}.btn{width:100%;text-align:center}
+  .grand-row{font-size:18px}
+}
+</style>
 </head>
 <body>
-  <header class="app-header">
-    <h1>FFE Installation Calculator</h1>
-    <p class="subtitle">Commercial Furniture Installation Pricing</p>
-  </header>
+<header class="app-header">
+  <h1>FFE Installation Calculator</h1>
+  <p class="subtitle">Commercial Furniture — Delivery &amp; Installation Pricing</p>
+</header>
+<div class="container">
 
-  <div class="container">
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="calculator">Calculator</button>
+  <button class="tab-btn" data-tab="saved">Saved Quotes</button>
+  <button class="tab-btn" data-tab="settings">Settings</button>
+</div>
 
-    <!-- Quote Import -->
-    <section class="card" id="import-section">
-      <h2>Import Quote</h2>
-      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop a PDF or image file here to import a furniture quote">
-        <div class="drop-zone-content">
-          <svg class="drop-zone-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <p class="drop-zone-text">Drag & drop a PDF or image of a furniture quote</p>
-          <p class="drop-zone-subtext">or <button type="button" class="file-browse-btn" id="btn-browse">browse files</button></p>
-          <p class="drop-zone-formats">Supports PDF, JPG, PNG</p>
-        </div>
-      </div>
-      <input type="file" id="file-input" accept=".pdf,.jpg,.jpeg,.png" hidden>
-      <div id="import-progress" class="import-progress" hidden>
-        <div class="progress-header">
-          <span id="progress-label">Processing...</span>
-          <button type="button" class="progress-cancel" id="btn-cancel-import" aria-label="Cancel import">&times;</button>
-        </div>
-        <div class="progress-bar-track">
-          <div class="progress-bar-fill" id="progress-fill"></div>
-        </div>
-        <p class="progress-detail" id="progress-detail">Extracting text from document...</p>
-      </div>
-    </section>
+<!-- ══════════════════════════════════════════════════
+     TAB: CALCULATOR
+══════════════════════════════════════════════════ -->
+<div id="tab-calculator" class="tab-panel active">
 
-    <!-- Fixed Fees -->
-    <section class="card" id="fees-section">
-      <h2>Fixed Fees</h2>
-      <div id="fees-container"></div>
-      <div class="subtotal-row">
-        <span>Fees Subtotal:</span>
-        <span class="amount" id="fees-subtotal">$0.00</span>
-      </div>
-    </section>
-
-    <!-- Installation Items -->
-    <section class="card">
-      <h2>Installation Items</h2>
-      <div class="products-header">
-        <span>Category</span>
-        <span>Price / Unit</span>
-        <span>Qty</span>
-        <span>Line Total</span>
-      </div>
-      <div id="products-container"></div>
-      <div class="subtotal-row">
-        <span>Install Subtotal:</span>
-        <span class="amount" id="install-subtotal">$0.00</span>
-      </div>
-    </section>
-
-    <!-- Summary -->
-    <section class="card summary-section">
-      <h2>Quote Summary</h2>
-      <div class="summary-row">
-        <span>Installation Subtotal</span>
-        <span class="amount" id="summary-install">$0.00</span>
-      </div>
-      <div class="summary-row">
-        <span>Fixed Fees</span>
-        <span class="amount" id="summary-fees">$0.00</span>
-      </div>
-      <div class="grand-total-row">
-        <span>Grand Total</span>
-        <span class="amount" id="grand-total">$0.00</span>
-      </div>
-    </section>
-
-    <!-- Actions -->
-    <div class="actions">
-      <button class="btn btn-secondary" id="btn-reset">Reset Quantities</button>
-      <button class="btn btn-primary" id="btn-print">Print / Export</button>
+  <!-- Import -->
+  <section class="card" id="import-section">
+    <div class="card-title">Import Quote (PDF / Image)</div>
+    <div id="drop-zone" class="drop-zone" role="button" tabindex="0">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p class="dz-text">Drag &amp; drop one or more quote PDFs</p>
+      <p class="dz-sub">or <button type="button" class="dz-browse" id="btn-browse">browse files</button></p>
+      <p class="dz-formats">PDF · Excel · JPG · PNG</p>
     </div>
+    <input type="file" id="file-input" accept=".pdf,.xlsx,.xls,.jpg,.jpeg,.png" multiple hidden>
+    <div id="review-reopen-bar" style="display:none;margin-top:10px;text-align:center">
+      <button type="button" id="btn-reopen-review" class="btn btn-secondary btn-sm" style="width:100%">↩ Review Last Import</button>
+    </div>
+    <div id="import-progress" class="import-progress" hidden>
+      <div class="progress-header">
+        <span id="prog-label">Processing…</span>
+        <button class="prog-cancel" id="btn-cancel-import">&times;</button>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <p class="prog-detail" id="prog-detail">Reading document…</p>
+    </div>
+  </section>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle-bar">
+    <button type="button" class="mode-btn active" id="mode-install" onclick="setMode('install')">🔧 Installation</button>
+    <button type="button" class="mode-btn" id="mode-delivery" onclick="setMode('delivery')">🚚 Delivery Only</button>
   </div>
 
-  <!-- Confirmation Modal -->
-  <div id="import-modal" class="import-modal-overlay" hidden>
-    <div class="import-modal">
-      <div class="import-modal-header">
-        <h3>Imported Items</h3>
-        <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close">&times;</button>
+  <!-- Cost Breakdown -->
+  <section class="card">
+    <div class="card-title">Live Cost Breakdown <span class="badge" id="item-badge">0 items</span></div>
+    <div class="cost-grid">
+      <div class="cost-box">
+        <div class="cb-label">Labour Cost</div>
+        <div class="cb-value" id="cb-labour">$0</div>
+        <div class="cb-sub" id="cb-labour-sub">0 hrs · 0 people</div>
       </div>
-      <div class="import-modal-body">
-        <p class="import-modal-info" id="modal-info"></p>
-        <div id="import-results-list"></div>
-        <p class="import-modal-unmatched" id="modal-unmatched" hidden></p>
+      <div class="cost-box">
+        <div class="cb-label">Fees (truck + dump)</div>
+        <div class="cb-value" id="cb-fees">$0</div>
+        <div class="cb-sub" id="cb-fees-sub">—</div>
       </div>
-      <div class="import-modal-footer">
-        <button type="button" class="btn btn-secondary" id="btn-import-cancel">Cancel</button>
-        <button type="button" class="btn btn-primary" id="btn-import-apply">Apply to Calculator</button>
+      <div class="cost-box highlight">
+        <div class="cb-label">Quote Total</div>
+        <div class="cb-value" id="cb-total">$0</div>
+        <div class="cb-sub" id="cb-margin-sub">at cost</div>
+      </div>
+    </div>
+    <div class="row" style="align-items:center;gap:16px;flex-wrap:wrap">
+      <label class="ah-toggle" id="ah-label">
+        <input type="checkbox" id="afterhours-cb">
+        <span>After-hours (+50%)</span>
+      </label>
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap">
+        <label class="field-label" style="margin:0;white-space:nowrap">Contingency %</label>
+        <div class="input-group has-suffix" style="width:90px">
+          <input type="number" id="contingency-pct" min="0" max="100" step="1" value="0">
+          <span class="suffix">%</span>
+        </div>
+        <div class="tooltip-wrap">
+          <span class="tooltip-icon">?</span>
+          <span class="tooltip-text">Buffer for complex jobs, access issues, etc. Added on top of the quote before margin.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fees -->
+  <section class="card">
+    <div class="card-title">Fees</div>
+    <div class="fee-row">
+      <div>
+        <div class="fee-label">Truck / Delivery</div>
+        <div class="fee-sub" id="truck-sub">Cube van · auto-calculated</div>
+      </div>
+      <div class="fee-input-wrap">
+        <div class="input-group"><span class="prefix">$</span><input type="number" id="fee-truck" min="0" step="1" value="280" style="width:110px"></div>
+        <span class="fee-hint" id="fee-truck-hint"></span>
+      </div>
+    </div>
+    <div class="fee-row" id="dump-fee-row">
+      <div>
+        <div class="fee-label">Dump / Debris Removal</div>
+        <div class="fee-sub" id="dump-sub">Auto-calculated from item count</div>
+      </div>
+      <div class="fee-input-wrap">
+        <div class="input-group"><span class="prefix">$</span><input type="number" id="fee-dump" min="0" step="1" value="200" style="width:110px"></div>
+        <span class="fee-hint" id="fee-dump-hint"></span>
+      </div>
+    </div>
+    <div class="subtotal-row">
+      <span>Fees Subtotal:</span>
+      <span id="fees-subtotal">$0.00</span>
+    </div>
+  </section>
+
+  <!-- Items -->
+  <section class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span id="install-items-title">Installation Items</span>
+      <button id="btn-toggle-rows" onclick="toggleRowVisibility()" style="font-size:11px;font-weight:600;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;text-transform:none;letter-spacing:0">Show all</button>
+    </div>
+    <div class="products-header">
+      <span>Item</span>
+      <span class="delivery-hide">D&amp;I Rate</span>
+      <span class="delivery-hide">Line Total</span>
+      <span>Qty</span>
+    </div>
+    <div id="products-container"></div>
+    <div id="custom-items-container"></div>
+    <div id="add-custom-wrap">
+      <button class="btn btn-secondary btn-sm" id="btn-add-custom" style="font-size:12px;padding:5px 12px">+ Add one-off item</button>
+    </div>
+    <div class="subtotal-row">
+      <span>Labour Subtotal:</span>
+      <span id="install-subtotal">$0.00</span>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section class="card">
+    <div class="card-title">Quote Summary</div>
+    <div class="summary-row"><span>Install Labour</span><span class="amt" id="sum-install">$0.00</span></div>
+    <div class="summary-row"><span>Truck Fee</span><span class="amt" id="sum-truck">$0.00</span></div>
+    <div class="summary-row"><span>Dump Fee</span><span class="amt" id="sum-dump">$0.00</span></div>
+    <div class="summary-row" id="sum-ah-row" style="display:none"><span>After-hours Surcharge (50%)</span><span class="amt" id="sum-ah">$0.00</span></div>
+    <div class="summary-row" id="sum-cont-row" style="display:none"><span>Contingency Buffer</span><span class="amt" id="sum-cont">$0.00</span></div>
+    <div class="grand-row"><span>Grand Total</span><span class="amt" id="grand-total">$0.00</span></div>
+    <div id="min-install-note" style="display:none;font-size:12px;color:#92400e;margin-top:6px;padding:6px 10px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;">
+      ⚠️ Install automatically raised to $100.00 minimum (2 hr minimum at $50/hr)
+    </div>
+
+    <!-- hidden inputs still needed for Rate Check -->
+    <input type="number" id="revenue-input" style="display:none" aria-hidden="true">
+    <input type="number" id="margin-pct" style="display:none" aria-hidden="true" value="0">
+  </section>
+
+  <!-- Rate Check — separate card -->
+  <section class="card" id="comparison-section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="card-title" style="margin:0">📊 Rate Check</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+        <span>Old flat rate</span>
+        <div class="input-group has-suffix" style="width:72px">
+          <input type="number" id="old-rate-pct" min="1" max="100" step="0.5" value="22.5" style="padding:3px 6px;font-size:12px">
+          <span class="suffix" style="font-size:12px">%</span>
+        </div>
+      </div>
+    </div>
+    <div class="summary-row">
+      <span>Quote Product Subtotal</span>
+      <div class="input-group"><span class="prefix">$</span>
+        <input type="number" id="quote-subtotal-input" min="0" step="100" style="width:130px" placeholder="enter or auto-detected">
+      </div>
+    </div>
+    <div class="summary-row"><span id="old-rate-label">Old rate (22.5%) would be</span><span class="amt" id="old-rate-amt">—</span></div>
+    <div class="summary-row" style="border-bottom:none"><span>Your D&amp;I charge</span><span class="amt" id="your-di-display">—</span></div>
+    <div id="rate-verdict" style="margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;text-align:center;display:none"></div>
+    <p style="font-size:11px;color:var(--muted);margin:8px 0 0">Compares your Revenue (D&amp;I charge to client) against the old flat rate. Fill in Revenue above if not already set.</p>
+  </section>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-secondary btn-sm" id="btn-reset">Reset Quantities</button>
+    <button class="btn btn-secondary btn-sm" id="btn-save">Save Quote</button>
+  </div>
+
+</div><!-- /tab-calculator -->
+
+<!-- ══════════════════════════════════════════════════
+     TAB: SAVED QUOTES
+══════════════════════════════════════════════════ -->
+<div id="tab-saved" class="tab-panel">
+  <section class="card">
+    <div class="card-title">Saved Quotes</div>
+    <div id="saved-list"></div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     TAB: SETTINGS
+══════════════════════════════════════════════════ -->
+<div id="tab-settings" class="tab-panel">
+  <section class="card">
+    <div class="card-title">Wage &amp; Rate Settings</div>
+    <div class="row" style="gap:20px;flex-wrap:wrap;margin-bottom:16px">
+      <div class="col" style="min-width:180px">
+        <label class="field-label">Blended Hourly Rate ($/hr)</label>
+        <div class="input-group"><span class="prefix">$</span><input type="number" id="set-wage" min="50" max="300" step="5" value="100" style="width:120px"></div>
+        <p style="font-size:11px;color:var(--muted);margin:4px 0 0">All D&amp;I prices are recalculated live</p>
+      </div>
+      <div class="col" style="min-width:180px">
+        <label class="field-label">After-hours Rate ($/hr)</label>
+        <div class="input-group"><span class="prefix">$</span><input type="number" id="set-ah-wage" min="50" max="500" step="5" value="115" style="width:120px"></div>
+        <p style="font-size:11px;color:var(--muted);margin:4px 0 0">After-hours surcharge is 50% of total</p>
+      </div>
+    </div>
+    <div class="card-title" style="margin-top:8px">Truck & Delivery</div>
+    <div class="row" style="gap:20px;flex-wrap:wrap">
+      <div class="col" style="min-width:180px">
+        <label class="field-label">Truck Fee (% of install)</label>
+        <div class="input-group has-suffix"><input type="number" id="set-truck-pct" min="1" max="100" step="1" value="22" style="width:100px"><span class="suffix">%</span></div>
+        <p style="font-size:11px;color:var(--muted);margin:4px 0 0">Auto-scales with job size · min applies</p>
+      </div>
+      <div class="col" style="min-width:180px">
+        <label class="field-label">Dump Fee Minimum ($)</label>
+        <div class="input-group"><span class="prefix">$</span><input type="number" id="set-dump-min" min="50" max="2000" step="10" value="100" style="width:120px"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:12px;background:var(--row-alt);border-radius:8px;font-size:12px;color:var(--muted)">
+      <strong style="color:var(--text)">Truck minimums (3 hr minimum · $300 floor):</strong>&nbsp;&nbsp;
+      Cargo Van $150/hr · min $300 (0–9 units) &nbsp;·&nbsp; Cube Van min $300 (10–80 units) &nbsp;·&nbsp; 5-Ton Truck min $300 (81+ units)
+    </div>
+    <div style="margin-top:20px">
+      <p class="card-title" style="margin-bottom:10px">Dump Fee Tiers</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="border-bottom:2px solid var(--primary);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">
+            <th style="text-align:left;padding:4px 8px">Job Size</th>
+            <th style="text-align:left;padding:4px 8px">Units</th>
+            <th style="text-align:left;padding:4px 8px">Truck</th>
+            <th style="text-align:right;padding:4px 8px">Dump Fee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">Micro job <span style="font-size:10px;color:var(--muted)">(min. applies)</span></td><td style="padding:6px 8px;color:var(--muted)">0–9</td><td style="padding:6px 8px;color:var(--muted)">Cargo Van</td><td style="padding:6px 8px;text-align:right;font-weight:600">$50</td></tr>
+          <tr style="border-bottom:1px solid var(--border);background:var(--row-alt)"><td style="padding:6px 8px">Minimum job</td><td style="padding:6px 8px;color:var(--muted)">10–25</td><td style="padding:6px 8px;color:var(--muted)">Cube Van</td><td style="padding:6px 8px;text-align:right;font-weight:600">$200</td></tr>
+          <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">Medium job</td><td style="padding:6px 8px;color:var(--muted)">26–50</td><td style="padding:6px 8px;color:var(--muted)">Cube Van</td><td style="padding:6px 8px;text-align:right;font-weight:600">$325</td></tr>
+          <tr style="border-bottom:1px solid var(--border);background:var(--row-alt)"><td style="padding:6px 8px">Medium-large job</td><td style="padding:6px 8px;color:var(--muted)">51–80</td><td style="padding:6px 8px;color:var(--muted)">Cube Van</td><td style="padding:6px 8px;text-align:right;font-weight:600">$425</td></tr>
+          <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">Large job</td><td style="padding:6px 8px;color:var(--muted)">81–150</td><td style="padding:6px 8px;color:var(--muted)">5-Ton Truck</td><td style="padding:6px 8px;text-align:right;font-weight:600">$575</td></tr>
+          <tr style="background:var(--row-alt)"><td style="padding:6px 8px">Major install</td><td style="padding:6px 8px;color:var(--muted)">150+</td><td style="padding:6px 8px;color:var(--muted)">5-Ton Truck</td><td style="padding:6px 8px;text-align:right;font-weight:600">$800</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="card-title">Product Library</div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Map model codes or product names → install categories. One entry per line: &nbsp;<code style="font-size:12px;background:var(--row-alt);padding:2px 6px;border-radius:4px">LUNA, Pedestal / Filing Cabinet</code> &nbsp;or&nbsp; <code style="font-size:12px;background:var(--row-alt);padding:2px 6px;border-radius:4px">Sona, Phonebooth / Pod</code><br>
+    Lines starting with <code style="font-size:12px;background:var(--row-alt);padding:2px 6px;border-radius:4px">#</code> are ignored. Category names must match exactly (see list below).</p>
+    <textarea id="product-library-text" rows="9" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;resize:vertical;line-height:1.7" placeholder="# example entries&#10;LUNA, Pedestal / Filing Cabinet&#10;Sona, Phonebooth / Pod&#10;Ology, Sit-Stand (Single)&#10;Cosm, Task Chair"></textarea>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" id="btn-save-library">Save Library</button>
+      <span id="library-status" style="font-size:12px;color:var(--green)"></span>
+      <details style="margin-left:auto;font-size:12px;color:var(--muted)">
+        <summary style="cursor:pointer;color:var(--accent)">Show valid category names</summary>
+        <div id="library-cat-list" style="margin-top:6px;columns:2;column-gap:16px;line-height:1.8"></div>
+      </details>
+    </div>
+  </section>
+</div>
+
+</div><!-- /container -->
+
+<!-- REVIEW MODAL -->
+<div id="review-modal" class="modal-overlay" hidden>
+  <div class="review-modal-box">
+    <div class="modal-head"><h3>Review Imported Items</h3><button class="modal-close" id="btn-review-close">&times;</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px" id="review-info"></p>
+      <div id="review-confident-section">
+        <div class="review-section-hd first-hd" id="review-confident-hd">✅ Matched</div>
+        <div id="review-confident-list"></div>
+      </div>
+      <div id="review-uncertain-section" hidden>
+        <div class="review-section-hd" id="review-uncertain-hd">⚠️ Uncertain</div>
+        <div id="review-uncertain-list"></div>
+      </div>
+      <div id="review-unrecognized-section" hidden>
+        <div class="review-section-hd">❌ Unrecognized — assign a category or skip</div>
+        <div id="review-unrecognized-list"></div>
+      </div>
+      <div class="review-section-hd" style="margin-top:4px">➕ Add item manually</div>
+      <div class="manual-add-row">
+        <input type="text" id="manual-desc" placeholder="Description (e.g. Luna Lounge Chair)">
+        <select id="manual-cat"><option value="-1">— Category —</option></select>
+        <input type="number" id="manual-qty" value="1" min="1">
+        <button class="btn btn-secondary btn-sm" id="btn-manual-add">Add</button>
+      </div>
+      <div id="review-manual-section" hidden>
+        <div class="review-section-hd" style="color:var(--accent);border-top-color:var(--accent)">✅ Manually Added</div>
+        <div id="review-manual-list"></div>
+      </div>
+    </div>
+    <div class="modal-foot" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div id="review-skip-warning" class="skip-warning" hidden></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-secondary btn-sm" id="btn-review-cancel">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="btn-review-apply">Apply to Calculator</button>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    /* ======================================================
-       DATA
-    ====================================================== */
-    const PRODUCTS = [
-      { name: "Workstations / Cubicles", price: 185 },
-      { name: "Private Offices (Desk + Credenza + Bookcase)", price: 275 },
-      { name: "Conference / Meeting Tables", price: 200 },
-      { name: "Task Chairs / Seating", price: 35 },
-      { name: "Glassboards / Whiteboards", price: 95 },
-      { name: "Filing Cabinets / Pedestals", price: 45 },
-      { name: "Reception Desks", price: 350 },
-      { name: "Lounge / Soft Seating", price: 65 },
-      { name: "Height-Adjustable Desks (Sit-Stand)", price: 150 },
-      { name: "Demountable Walls / Partitions", price: 300 },
-      { name: "Lockers / Cubbies", price: 55 },
-      { name: "Training Tables", price: 75 },
-      { name: "Bookcases / Shelving", price: 85 },
-      { name: "Lateral File Cabinets", price: 55 },
-      { name: "Phone Booths / Pods", price: 650 },
-    ];
+<!-- SAVE MODAL -->
+<div id="save-modal" class="modal-overlay" hidden>
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head"><h3>Save Quote</h3><button class="modal-close" id="btn-save-modal-close">&times;</button></div>
+    <div class="modal-body">
+      <label class="field-label">Quote Name / Client</label>
+      <input type="text" id="save-name" style="width:100%;margin-top:4px" placeholder="e.g. Acme Corp — Floor 3">
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary btn-sm" id="btn-save-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="btn-save-confirm">Save</button>
+    </div>
+  </div>
+</div>
 
-    const FEES = [
-      { name: "Dump / Debris Removal Fee", price: 350 },
-      { name: "Truck / Delivery Fee", price: 500 },
-    ];
+<script>
+/* =====================================================================
+   PRODUCTS — now includes crew size, hours min/max, weight units
+===================================================================== */
+const BASE_WAGE = () => parseFloat(document.getElementById('set-wage')?.value) || 100;
 
-    /* ======================================================
-       KEYWORD CLASSIFICATION ENGINE
-    ====================================================== */
-    const CATEGORY_KEYWORDS = [
-      { index: 0, keywords: [
-        "workstation", "cubicle", "panel system", "systems furniture", "open plan",
-        "benching", "work station", "modular panel", "answer", "ethospace",
-        "resolve", "canvas", "layout studio", "compose", "dividends", "montage",
-        "kicks", "accelerate"
-      ]},
-      { index: 1, keywords: [
-        "private office", "executive desk", "credenza", "desk and credenza",
-        "u-shape desk", "l-shape desk", "executive suite", "casegoods",
-        "wood desk", "veneer desk", "elective elements", "geiger"
-      ]},
-      { index: 2, keywords: [
-        "conference table", "meeting table", "boardroom table", "conference room",
-        "collaboration table", "boat shape table", "racetrack table", "conference"
-      ]},
-      { index: 3, keywords: [
-        "task chair", "desk chair", "office chair", "ergonomic chair",
-        "aeron", "leap", "gesture", "embody", "amia", "think chair",
-        "cosm", "mirra", "steelcase chair", "herman miller chair",
-        "haworth chair", "mesh chair", "executive chair", "swivel chair",
-        "operator chair", "sayl"
-      ]},
-      { index: 4, keywords: [
-        "glassboard", "whiteboard", "markerboard", "marker board",
-        "glass board", "dry erase", "writing surface", "dry-erase"
-      ]},
-      { index: 5, keywords: [
-        "filing cabinet", "pedestal", "file pedestal", "mobile pedestal",
-        "box-box-file", "bbf", "mobile file", "under-desk file", "file cabinet"
-      ]},
-      { index: 6, keywords: [
-        "reception desk", "reception counter", "front desk",
-        "welcome desk", "reception station", "reception"
-      ]},
-      { index: 7, keywords: [
-        "lounge", "sofa", "couch", "loveseat", "soft seating",
-        "club chair", "accent chair", "ottoman", "settee",
-        "breakroom seating", "lobby seating", "arm chair", "armchair"
-      ]},
-      { index: 8, keywords: [
-        "sit-stand", "sit stand", "height adjustable", "height-adjustable",
-        "standing desk", "electric desk", "adjustable desk", "uplift",
-        "ology", "migration", "float", "renew sit-to-stand", "nevi"
-      ]},
-      { index: 9, keywords: [
-        "demountable wall", "partition", "room divider", "glass wall",
-        "movable wall", "architectural wall", "modular wall",
-        "privacy screen", "freestanding screen", "dirtt", "teknion wall"
-      ]},
-      { index: 10, keywords: [
-        "locker", "cubby", "cubbies", "personal storage", "day locker",
-        "employee locker", "storage locker", "cubbie"
-      ]},
-      { index: 11, keywords: [
-        "training table", "flip top table", "folding table",
-        "nesting table", "classroom table", "seminar table", "flip-top"
-      ]},
-      { index: 12, keywords: [
-        "bookcase", "bookshelf", "shelving", "open shelf", "display shelf",
-        "storage shelf", "book case", "shelf unit"
-      ]},
-      { index: 13, keywords: [
-        "lateral file", "lateral cabinet", "lateral storage",
-        "2-drawer lateral", "3-drawer lateral", "4-drawer lateral",
-        "5-drawer lateral", "two drawer lateral", "three drawer lateral",
-        "lateral file cabinet"
-      ]},
-      { index: 14, keywords: [
-        "phone booth", "phone pod", "privacy pod", "focus pod",
-        "acoustic pod", "quiet booth", "huddle pod", "framery",
-        "steelcase pod", "work pod"
-      ]},
-    ];
+// midHrs = midpoint of install time range (used for labour calc)
+// crew   = typical crew size (used for labour display)
+// wu     = weighted units (for truck/dump tier)
+const PRODUCTS = [
+  { name:"Glassboard Small",           detail:"30 min · 2 crew",  crew:2, midHrs:0.5,  wu:1.5, baseRate:100  },
+  { name:"Glassboard Large",           detail:"45 min · 2 crew",  crew:2, midHrs:0.75, wu:2,   baseRate:150  },
+  { name:"Sit-Stand Workstation (Single)",       detail:"45 min–1hr · 1–2", crew:2, midHrs:0.875,wu:3,   baseRate:200  },
+  { name:"Sit-Stand Workstation (Double/Bench)", detail:"1.5–2 hrs · 1–2",  crew:2, midHrs:1.5,  wu:4,   baseRate:300  },
+  { name:"Table Tops",                           detail:"20 min · 1–2",     crew:1, midHrs:0.33, wu:1,   baseRate:50   },
+  { name:"Privacy Panels",                       detail:"5 min · 1",        crew:1, midHrs:0.08, wu:0.5, baseRate:20   },
+  { name:"Meeting Room Table (Small)",           detail:"45–60 min · 2",    crew:2, midHrs:0.875,wu:3,   baseRate:250  },
+  { name:"Meeting Room Table (Large)",           detail:"1–2 hrs · 2–3",    crew:3, midHrs:1.5,  wu:4,   baseRate:450  },
+  { name:"Task Chair",                 detail:"20 min · 1",       crew:1, midHrs:0.33, wu:1,   baseRate:50   },
+  { name:"Lockers",                    detail:"15 min · 1",       crew:1, midHrs:0.25, wu:2,   baseRate:50   },
+  { name:"Reception Desk",             detail:"2–3 hrs · 2",      crew:2, midHrs:2.5,  wu:4,   baseRate:500  },
+  { name:"Training Tables",            detail:"30–45 min · 1–2",  crew:2, midHrs:0.625,wu:2,   baseRate:150  },
+  { name:"Shelving",                   detail:"30–60 min · 1–2",  crew:2, midHrs:0.75, wu:2,   baseRate:100  },
+  { name:"Sofa",                       detail:"15 min · 2",       crew:2, midHrs:0.25, wu:3,   baseRate:60   },
+  { name:"Credenza",                   detail:"30–45 min · 1–2",  crew:2, midHrs:0.625,wu:2,   baseRate:125  },
+  { name:"Private Office Bundle",       detail:"1 hr · 2",         crew:2, midHrs:1.0,  wu:3,   baseRate:500  },
+  { name:"Pedestal / Filing Cabinet",  detail:"10 min · 1",       crew:1, midHrs:0.17, wu:1,   baseRate:20   },
+  { name:"Café Chair / Stool",         detail:"10 min · 1",       crew:1, midHrs:0.17, wu:0.5, baseRate:20   },
+  { name:"Planter",                    detail:"10 min · 1",       crew:1, midHrs:0.17, wu:0.5, baseRate:20   },
+  { name:"Phonebooth / Pod",           detail:"3–4 hrs · 2–4",    crew:3, midHrs:3.5,  wu:6,   baseRate:1050 },
+  { name:"Monitor Arms",               detail:"20 min · 1",       crew:1, midHrs:0.33, wu:0.5, baseRate:50   },
+  { name:"Bistro Table",               detail:"30–45 min · 1",    crew:1, midHrs:0.625,wu:1.5, baseRate:100  },
+  { name:"Rug / Area Rug",             detail:"15 min · 1",       crew:1, midHrs:0.25, wu:1,   baseRate:40   },
+  { name:"Coffee Table (Small) / Side Table", detail:"15 min · 1",  crew:1, midHrs:0.25, wu:1,   baseRate:30   },
+  { name:"Bench",                      detail:"15 min · 1–2",     crew:1, midHrs:0.25, wu:2,   baseRate:75   },
+  { name:"Accessories / Décor",        detail:"10 min · 1",       crew:1, midHrs:0.17, wu:0.5, baseRate:20   },
+  { name:"Sit-Stand Workstation (L-Shape)", detail:"1–2 hrs · 1–2",    crew:2, midHrs:1.25, wu:3.5, baseRate:250  },
+  { name:"High Top Table",             detail:"30–45 min · 1–2",  crew:2, midHrs:0.625,wu:2,   baseRate:150  },
+  { name:"Coffee Table (Large)",       detail:"20 min · 1–2",     crew:1, midHrs:0.5,  wu:2,   baseRate:75   },
+  { name:"Grommet (Circular)",         detail:"~50 min · 1",      crew:1, midHrs:0.9,  wu:0.5, baseRate:90   },
+  { name:"Grommet (Rectangular)",      detail:"~90 min · 1",      crew:1, midHrs:1.5,  wu:0.5, baseRate:150  },
+  { name:"Seating Booth",              detail:"20–30 min · 2",    crew:2, midHrs:0.3,  wu:2.5, baseRate:60   },
+  { name:"Flip Table",                 detail:"30–45 min · 1–2",  crew:2, midHrs:0.625,wu:2,   baseRate:125  },
+  { name:"Meeting Room Chair",         detail:"20 min · 1",       crew:1, midHrs:0.33, wu:1,   baseRate:50   },
+  { name:"Clip-on Power Mount",        detail:"10 min · 1",       crew:1, midHrs:0.17, wu:0.2, baseRate:20   },
+];
 
-    /* ======================================================
-       QUANTITY EXTRACTION
-    ====================================================== */
-    function extractQuantity(line) {
-      const patterns = [
-        /\bqty[\s.:]*(\d+)/i,
-        /\bquantity[\s.:]*(\d+)/i,
-        /(\d+)\s*(?:ea|each|pcs?|pieces?|units?)\b/i,
-        /^\s*(\d+)\s*[x\u00d7\-]\s/i,
-        /\s[x\u00d7]\s*(\d+)\s*$/i,
-        /\((\d+)\)/,
-        /^\s*(\d+)\s+(?![\d$.])/,
-        /\b(\d+)\s*$/,
-      ];
-      for (const p of patterns) {
-        const m = line.match(p);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > 0 && n < 10000) return n;
+/* ── FEE TIERS ── */
+const FEE_TIERS = [
+  { max:9,         dump:50,  label:"Micro job",          truck:"cargo" },
+  { max:25,        dump:200, label:"Minimum job",        truck:"cube"  },
+  { max:50,        dump:325, label:"Medium job",         truck:"cube"  },
+  { max:80,        dump:425, label:"Medium-large job",   truck:"cube"  },
+  { max:150,       dump:575, label:"Large job",          truck:"5ton"  },
+  { max:Infinity,  dump:800, label:"Major install",      truck:"5ton"  },
+];
+
+function getTruckPct(){ return (parseFloat(document.getElementById('set-truck-pct')?.value)||22)/100 }
+function getDumpMin(){ return parseFloat(document.getElementById('set-dump-min')?.value)||200 }
+
+const TRUCK_MINS = { cargo:300, cube:300, '5ton':300 };
+const TRUCK_LABELS = { cargo:'Cargo Van ($150/hr)', cube:'Cube Van', '5ton':'5-Ton Truck' };
+
+function computeFees(wu, installSubtotal){
+  const tier = FEE_TIERS.find(t=>wu<=t.max);
+  const dump = Math.max(getDumpMin(), tier.dump);
+  const truckMin = TRUCK_MINS[tier.truck];
+  const truck = Math.max(truckMin, installSubtotal * getTruckPct());
+  return { dump, truck, label:tier.label, truckType:TRUCK_LABELS[tier.truck], truckMin };
+}
+
+/* ── PRODUCT TOOLTIPS ── */
+const PRODUCT_TOOLTIPS = {
+  0: "Single-panel board, typically up to 48\" wide (e.g. 36×24\", 48×36\").",
+  1: "Full-width board, 48\"+ wide (e.g. 60×36\", 72×48\").",
+  6: "Up to 72\" long (e.g. 30×72\", 36×72\", 60×72\").",
+  7: "96\"+ long (e.g. 48×96\", 48×120\", 56×162\", 66×162\").",
+};
+
+/* ── KEYWORD CLASSIFICATION ── */
+const CATEGORY_KEYWORDS = [
+  { index:0,  keywords:["glassboard small","small glassboard","marker board small","whiteboard small"] },
+  { index:1,  keywords:["glassboard large","glassboard big","large glassboard","big glassboard","whiteboard large","markerboard","whiteboard","glass board","dry erase","chalkboard","tackboard","pinboard","glassboard"] },
+  { index:2,  keywords:["sit-stand single","single sit-stand","sit stand single","height adjustable single","standing desk","ha desk","electric desk","adjustable desk","sit-stand","sit stand","height-adjustable","height adjustable","motorized desk","uplift","ology","migration","nevi","float","parla","workstation","work station","worksurface"] },
+  { index:3,  keywords:["sit-stand double","double sit-stand","sit stand double","bench workstation","benching","dual sit-stand","dual workstation"] },
+  { index:4,  keywords:["table top","table tops","top only","tops only","worksurface only","surface only","work surface only"] },
+  { index:5,  keywords:["privacy panel","privacy screen","desk panel","acoustic panel","desk divider","mellow","freestanding panel","desktop screen","privacy partition","panel screen","divider panel"] },
+  { index:6,  keywords:["meeting table small","small meeting","conference table small","meeting room table small","boardroom small"] },
+  { index:7,  keywords:["meeting table large","large meeting","conference table","boardroom table","collaboration table","conf table","meeting table","everywhere table","exclave","planes table","dining table","ancillary table"] },
+  { index:8,  keywords:["task chair","office chair","ergonomic chair","aeron","leap","gesture","embody","amia","cosm","mirra","sayl","fern","setu","swivel chair","operator chair","desk chair","mesh chair","desk seating","forma task"] },
+  { index:9,  keywords:["locker","cubby","cubbies","day locker","employee locker","storage locker","wardrobe locker","personal storage"] },
+  { index:10, keywords:["reception desk","reception counter","front desk","welcome desk","reception station","lobby desk"] },
+  { index:11, keywords:["training table","folding table","nesting table","classroom table","seminar table","ganging table","training room"] },
+  { index:12, keywords:["bookcase","bookshelf","shelving","open shelf","display shelf","shelf unit","open bookcase","wall unit","overhead bookcase","shelving unit"] },
+  { index:13, keywords:["sofa","couch","loveseat","settee","modular sofa","lounge sofa","sectional","banquette","modular banquette"] },
+  { index:14, keywords:["credenza","storage credenza","credenza unit","credenza cabinet","office credenza"] },
+  { index:15, keywords:["private office desk","executive desk","l-shape desk","u-shape desk","casegoods","wood desk","veneer desk","elective elements","geiger","executive suite","writing desk","office suite","management suite"] },
+  { index:16, keywords:["pedestal","file pedestal","mobile pedestal","bbf","box-box-file","lateral file","lateral cabinet","filing cabinet","vertical file","file cabinet","filing","lateral storage"] },
+  { index:17, keywords:["café chair","cafe chair","bistro chair","side chair","dining chair","guest chair","visitor chair","breakroom chair","lounge chair","accent chair","huddle room chair","huddle chair","bar stool","counter stool","arm chair","armchair","ottoman","stack chair","stacking chair","stackable chair","pull up chair","soft chair"] },
+  { index:18, keywords:["planter","plant pot","indoor plant","greenery","biophilic","floor planter","office planter","plant box"] },
+  { index:19, keywords:["phonebooth","phone booth","pod","focus pod","privacy pod","acoustic pod","booths","booth"] },
+  { index:20, keywords:["monitor arm","monitor mount","dual monitor arm","single monitor arm","screen arm","display arm","ergotron","humanscale monitor","vesa mount"] },
+  { index:21, keywords:["bistro table","café table","cafe table","high table","poseur table","bar table","breakroom table","lunchroom table"] },
+  { index:27, keywords:["high top table","high top","bar height table","tall table","standing table","endzone"] },
+  { index:32, keywords:["flip table","flip top","flip-top","flip-top table","folding flip","mobile flip"] },
+  { index:33, keywords:["meeting room chair","meeting chair","conference chair","boardroom chair","metro chair","midback chair","mid-back chair"] },
+  { index:22, keywords:["area rug","floor rug","carpet rug","accent rug","rug"] },
+  { index:23, keywords:["side table","end table","accent table","occasional table","side chair table"] },
+  { index:28, keywords:["coffee table","cocktail table","large coffee","lounge table","central table"] },
+  { index:29, keywords:["circular grommet","round grommet","circle grommet","grommet round","grommet circular","grommet"] },
+  { index:30, keywords:["rectangular grommet","square grommet","oval grommet","grommet rectangular","grommet square","grommet rect"] },
+  { index:24, keywords:["bench","entryway bench","storage bench","seating bench"] },
+  { index:25, keywords:["accessories","décor","decor","ornament","wall art","artwork","decorative","accent piece"] },
+  { index:26, keywords:["l-shape sit-stand","l shape sit-stand","l-shaped sit-stand","lshape sit-stand","sit-stand l-shape","sit stand l shape","l-desk height adjustable","l shape height adjustable","l-shaped height adjustable","l-shape workstation","l-shaped workstation","corner workstation"] },
+  { index:31, keywords:["seating booth","booth seating","banquette booth","dining booth","booth seat"] },
+  { index:34, keywords:["clip-on power","power mount","clip on power","power hub clip","desk power mount","clamp power","power module","power unit clip","surface power","table power mount","power beam","inline power"] },
+];
+
+/* ======================================================
+   QTY EXTRACTION
+====================================================== */
+function extractQuantity(line){
+  // Strip dimensions (27.5 x 55, 48x72) AND prices ($1,670.45) before checking for qty
+  // Prevents dimension sizes and price cents from being misread as quantities
+  const s=line
+    .replace(/\b\d+\.?\d*\s*["′"]?\s*[xX×]\s*\d+\s*["′"]?/g,' ')
+    .replace(/\$[\d,]+\.?\d*/g,' ')
+    .replace(/\s+/g,' ').trim();
+  const patterns=[
+    /\b(\d{1,4})\s+\$[\d,]+\.?\d*\s+\$[\d,]+/,
+    /\b(\d{1,4})\s*@\s*\$/,
+    /\bqty[\s.:]*(\d+)/i,
+    /\bquantity[\s.:]*(\d+)/i,
+    /(\d+)\s*(?:ea|each|pcs?|pieces?|units?|stations?|chairs?|desks?|tables?)\b/i,
+    /^\s*(\d+)\s*[x×\-]\s/i,
+    /\s[x×]\s*(\d+)\s*$/i,
+    /\((\d+)\)/,
+    /^\s*(\d+)\s+(?![\d$.])/,
+    /\b(\d+)\s*$/,
+  ];
+  for(const p of patterns){
+    const m=s.match(p);
+    if(m){ const n=parseInt(m[1],10); if(n>0&&n<5000)return n; }
+  }
+  return 0;
+}
+
+function extractDimensions(line){
+  // Match patterns like 30x72, 48"x72", 48 x 120, 48X96
+  const m=line.match(/(\d+)\s*["']?\s*[xX×]\s*(\d+)/);
+  if(m) return [parseInt(m[1]),parseInt(m[2])];
+  return null;
+}
+
+function classifyLine(line){
+  const lower=line.trim().toLowerCase();
+  if(/^\s*(item|description|qty|quantity|unit|total|subtotal|tax|price|amount|#|no\.|line)\s*$/i.test(line))return null;
+  if(/\b(subtotal|grand total|sub-total|tax|hst|gst|pst|shipping|discount|delivery fee|freight|balance due|amount due|deposit|labour|labor)\b/i.test(lower))return null;
+  if(/^[A-Z0-9][A-Z0-9\/\-\.]{4,}$/.test(line.trim()))return null;
+  if(/^\$[\d,]+\.?\d*$/.test(line.trim()))return null;
+  if(/\b(page|invoice|quote no|estimate no|proposal|prepared by|ship to|bill to|sold to|po number|order date|terms|valid until|contact|fax|email|website|project name|client|address)\b/i.test(lower))return null;
+  if(/\bphone\s*[\:\#\d]/.test(lower)||/^phone\s*$/i.test(lower.trim()))return null;
+  if(/^\d{1,4}$/.test(line.trim()))return null;
+  if(/^\d{1,3}[\s.]*[Xx×]\s*/.test(line.trim()))return null; // sub-component starting with "2 X", "2X", "2×"
+  if(/^[A-Z0-9][A-Z0-9\-\.\/]+\s+\d{1,3}\s*[Xx×]\s*[A-Za-z]/.test(line.trim()))return null; // model code + sub-component e.g. "AP-PP-01660-00 2 X Mellow"
+
+  let bestIndex=null,bestLen=0;
+  for(const cat of CATEGORY_KEYWORDS){
+    for(const kw of cat.keywords){
+      if(lower.includes(kw)&&kw.length>bestLen){ bestLen=kw.length; bestIndex=cat.index; }
+    }
+  }
+
+  // Dimension-based refinement for glassboards and meeting tables
+  if(bestIndex===0||bestIndex===1){
+    // Glassboard: small = max dim ≤ 60", large = max dim ≥ 72"
+    const dims=extractDimensions(line);
+    if(dims){ const maxDim=Math.max(dims[0],dims[1]); bestIndex=maxDim>=72?1:0; }
+  }
+  if(bestIndex===6||bestIndex===7){
+    // Meeting table: small = longest side ≤ 72", large = longest side ≥ 96"
+    const dims=extractDimensions(line);
+    if(dims){ const maxDim=Math.max(dims[0],dims[1]); bestIndex=maxDim>=96?7:6; }
+  }
+
+  // Product library fallback
+  if(bestIndex===null){
+    const libIdx=lookupLibrary(line);
+    if(libIdx!==null)bestIndex=libIdx;
+  }
+
+  if(bestIndex!==null) return{categoryIndex:bestIndex,quantity:extractQuantity(line),rawLine:line.trim()};
+  return null;
+}
+
+/* ======================================================
+   PRODUCT LIBRARY  (localStorage → Map: code → catIndex)
+====================================================== */
+const LIBRARY_KEY='ffe_product_library';
+let productLib=new Map();
+
+function parseLibraryText(raw){
+  const map=new Map();
+  (raw||'').split('\n').forEach(line=>{
+    line=line.trim();
+    if(!line||line.startsWith('#'))return;
+    const comma=line.indexOf(',');
+    if(comma<1)return;
+    const code=line.slice(0,comma).trim().toLowerCase();
+    const catName=line.slice(comma+1).trim().toLowerCase();
+    if(!code)return;
+    // Match against PRODUCTS by name (case-insensitive, partial ok)
+    const idx=PRODUCTS.findIndex(p=>
+      p.name.toLowerCase()===catName||
+      p.name.toLowerCase().includes(catName)||
+      catName.includes(p.name.toLowerCase())
+    );
+    if(idx>=0)map.set(code,idx);
+  });
+  return map;
+}
+
+const DEFAULT_LIBRARY=`# Apricot — Workstations
+Parla Dual, Sit-Stand Workstation (Double/Bench)
+AP-PD, Sit-Stand Workstation (Double/Bench)
+Parla Single, Sit-Stand Workstation (Single)
+AP-PS, Sit-Stand Workstation (Single)
+Parla Corner, Sit-Stand Workstation (L-Shape)
+AP-PC, Sit-Stand Workstation (L-Shape)
+# Apricot — Seating
+Forma Task, Task Chair
+Norman Task, Task Chair
+AP-FC, Task Chair
+Alley Chair, Task Chair
+AP-AL, Task Chair
+Regal Chair, Task Chair
+AP-RE, Task Chair
+Noble Chair, Task Chair
+Arlo Chair, Task Chair
+AP-AR, Task Chair
+Carla Chair, Task Chair
+AP-CA, Task Chair
+Mingle Chair, Café Chair / Stool
+AP-MC, Café Chair / Stool
+# Apricot — Storage
+Luna, Pedestal / Filing Cabinet
+Forte, Pedestal / Filing Cabinet
+AP-LU, Pedestal / Filing Cabinet
+Simple Storage, Lockers
+AP-SL, Lockers
+# Apricot — Tables
+Bistro Round, Bistro Table
+Bistro Square, Bistro Table
+AP-BR, Bistro Table
+AP-BS, Bistro Table
+Bistro Huddle, Meeting Room Table (Small)
+AP-BH, Meeting Room Table (Small)
+Versa Meet, Meeting Room Table (Large)
+AP-VM, Meeting Room Table (Large)
+Versa Flip, Training Tables
+AP-VF, Training Tables
+# Apricot — Glassboards
+Prism Glassboard, Glassboard Large
+AP-GB, Glassboard Large
+# Apricot — Accessories
+Oslo Single, Monitor Arms
+Oslo Dual, Monitor Arms
+AP-OS, Monitor Arms
+AP-OD, Monitor Arms
+Privacy Panel, Privacy Panels
+Modesty Panel, Privacy Panels
+AP-PP, Privacy Panels
+AP-MP, Privacy Panels
+Volta, Accessories / Décor
+AP-DP, Accessories / Décor
+Oni, Accessories / Décor
+AP-PG, Accessories / Décor`;
+
+function loadProductLibrary(){
+  let raw=localStorage.getItem(LIBRARY_KEY)||'';
+  if(!raw.trim()) raw=DEFAULT_LIBRARY;
+  productLib=parseLibraryText(raw);
+  const ta=document.getElementById('product-library-text');
+  if(ta)ta.value=raw;
+}
+
+function lookupLibrary(text){
+  if(!productLib||productLib.size===0)return null;
+  const lower=text.toLowerCase();
+  for(const [code,idx] of productLib){
+    if(lower.includes(code))return idx;
+  }
+  return null;
+}
+
+/* ======================================================
+   SMART PARSE — SF/AF TAG GROUPING + LINE FALLBACK
+====================================================== */
+function parseTextSmart(text){
+  const lines=text.split(/\n/).map(l=>l.trim()).filter(l=>l.length>0);
+  // Detect furniture tags like SF-01, AF-10, WS-3
+  const TAG_RE=/\b([A-Z]{2,3}[\s-]?\d{1,3}[A-Za-z]?)\b/;
+  // Blacklist: tech abbreviations + Verve model code prefixes that match the pattern but aren't furniture tags
+  const TAG_BLACKLIST=new Set(['RJ','CAT','USB','LED','TV','PC','AC','DC','VGA','IO','IP','ID','HX','DX','TS','CME','WS','WK','OF']);
+
+  // Find all tag positions in line order
+  const tagPositions=[];
+  for(let i=0;i<lines.length;i++){
+    const m=lines[i].match(TAG_RE);
+    if(m){
+      const prefix=m[1].match(/^([A-Z]{2,3})/)[1];
+      if(TAG_BLACKLIST.has(prefix))continue;
+      const tag=m[1].replace(/\s/g,'').toUpperCase();
+      tagPositions.push({tag,idx:i});
+    }
+  }
+
+  if(tagPositions.length>=2){
+    // Segment mode: each tag "owns" all lines from its position up to the next tag
+    const tagMap=new Map();
+    const tagOrder=[];
+    for(let t=0;t<tagPositions.length;t++){
+      const {tag,idx}=tagPositions[t];
+      const nextIdx=t+1<tagPositions.length?tagPositions[t+1].idx:lines.length;
+      const segment=lines.slice(idx,nextIdx);
+      if(!tagMap.has(tag)){tagMap.set(tag,[]);tagOrder.push(tag);}
+      tagMap.get(tag).push(...segment);
+    }
+    return{mode:'tags',items:classifyByTags(tagMap,tagOrder)};
+  }
+  return{mode:'lines',items:classifyByLines(lines)};
+}
+
+function classifyByTags(tagMap,tagOrder){
+  const items=[];
+  for(const tag of tagOrder){
+    const groupLines=tagMap.get(tag);
+    const combined=groupLines.join(' ');
+    const lower=combined.toLowerCase();
+    let bestIndex=null,bestLen=0;
+    for(const cat of CATEGORY_KEYWORDS){
+      for(const kw of cat.keywords){
+        if(lower.includes(kw)&&kw.length>bestLen){bestLen=kw.length;bestIndex=cat.index;}
+      }
+    }
+    // Product library fallback if keywords didn't match
+    if(bestIndex===null){
+      const libIdx=lookupLibrary(combined);
+      if(libIdx!==null){bestIndex=libIdx;bestLen=6;}
+    }
+    if(bestIndex===0||bestIndex===1){
+      const dims=extractDimensions(combined);
+      if(dims){const mx=Math.max(dims[0],dims[1]);bestIndex=mx>=72?1:0;}
+    }
+    if(bestIndex===6||bestIndex===7){
+      const dims=extractDimensions(combined);
+      if(dims){const mx=Math.max(dims[0],dims[1]);bestIndex=mx>=96?7:6;}
+    }
+    // Extract qty: find standalone number just before the first "$" price line in the segment
+    let tagQty=1;
+    for(let i=0;i<groupLines.length;i++){
+      if(/^\$/.test(groupLines[i].trim())){
+        for(let j=i-1;j>=Math.max(i-5,0);j--){
+          if(/^\d{1,3}$/.test(groupLines[j].trim())){tagQty=parseInt(groupLines[j].trim(),10);break;}
         }
-      }
-      return 0;
-    }
-
-    /* ======================================================
-       TEXT CLASSIFICATION
-    ====================================================== */
-    function classifyLine(line) {
-      const lower = line.toLowerCase();
-      if (/^\s*(item|description|qty|quantity|unit|total|subtotal|tax|price|amount|#|no\.|line)\s*$/i.test(line.trim())) return null;
-      if (/\b(subtotal|grand total|tax|shipping|discount|delivery fee|freight)\b/i.test(lower)) return null;
-
-      let bestIndex = null;
-      let bestLen = 0;
-      for (const cat of CATEGORY_KEYWORDS) {
-        for (const kw of cat.keywords) {
-          if (lower.includes(kw) && kw.length > bestLen) {
-            bestLen = kw.length;
-            bestIndex = cat.index;
-          }
-        }
-      }
-      if (bestIndex !== null) {
-        return { categoryIndex: bestIndex, quantity: extractQuantity(line), rawLine: line.trim() };
-      }
-      return null;
-    }
-
-    function parseExtractedText(text) {
-      const lines = text.split(/\n/).map(l => l.trim()).filter(l => l.length > 3);
-      const categoryTotals = new Map();
-      const unmatchedLines = [];
-
-      for (const line of lines) {
-        const result = classifyLine(line);
-        if (result && result.quantity > 0) {
-          if (categoryTotals.has(result.categoryIndex)) {
-            const ex = categoryTotals.get(result.categoryIndex);
-            ex.qty += result.quantity;
-            ex.rawLines.push(result.rawLine);
-          } else {
-            categoryTotals.set(result.categoryIndex, { qty: result.quantity, rawLines: [result.rawLine] });
-          }
-        } else if (result && result.quantity === 0) {
-          unmatchedLines.push(result.rawLine);
-        }
-      }
-      return { categoryTotals, unmatchedLines };
-    }
-
-    /* ======================================================
-       PDF TEXT EXTRACTION (PDF.js + Tesseract.js fallback)
-    ====================================================== */
-    async function extractTextFromPDF(file, onProgress) {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const numPages = pdf.numPages;
-      let fullText = "";
-
-      onProgress(10, "Reading PDF (" + numPages + " page" + (numPages > 1 ? "s" : "") + ")...");
-
-      for (let i = 1; i <= numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        const pageText = content.items.map(item => item.str).join(" ");
-        fullText += pageText + "\n";
-        onProgress(10 + (40 * i / numPages), "Extracting text: page " + i + " of " + numPages + "...");
-      }
-
-      const meaningfulWords = fullText.trim().split(/\s+/).filter(w => w.length > 2);
-      if (meaningfulWords.length > 10) {
-        onProgress(90, "Text extraction complete");
-        return fullText;
-      }
-
-      onProgress(50, "Scanned PDF detected, starting OCR...");
-      fullText = "";
-      const worker = await Tesseract.createWorker("eng");
-
-      for (let i = 1; i <= numPages; i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 2.0 });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d");
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        const { data: { text } } = await worker.recognize(canvas);
-        fullText += text + "\n";
-        onProgress(50 + (45 * i / numPages), "OCR processing: page " + i + " of " + numPages + "...");
-      }
-
-      await worker.terminate();
-      onProgress(98, "OCR complete");
-      return fullText;
-    }
-
-    /* ======================================================
-       IMAGE OCR EXTRACTION (Tesseract.js)
-    ====================================================== */
-    async function extractTextFromImage(file, onProgress) {
-      onProgress(10, "Loading OCR engine...");
-      const worker = await Tesseract.createWorker("eng");
-      onProgress(30, "Running OCR on image...");
-      const { data: { text } } = await worker.recognize(file);
-      await worker.terminate();
-      onProgress(95, "OCR complete");
-      return text;
-    }
-
-    /* ======================================================
-       IMPORT ORCHESTRATION
-    ====================================================== */
-    let importAborted = false;
-
-    async function processImportedFile(file) {
-      const dropZone = document.getElementById("drop-zone");
-      const progressEl = document.getElementById("import-progress");
-      const progressFill = document.getElementById("progress-fill");
-      const progressLabel = document.getElementById("progress-label");
-      const progressDetail = document.getElementById("progress-detail");
-
-      const validTypes = ["application/pdf", "image/jpeg", "image/png"];
-      const ext = "." + file.name.split(".").pop().toLowerCase();
-      const validExts = [".pdf", ".jpg", ".jpeg", ".png"];
-      if (!validTypes.includes(file.type) && !validExts.includes(ext)) {
-        alert("Unsupported file type. Please use PDF, JPG, or PNG.");
-        return;
-      }
-
-      // Check that required libraries are loaded
-      const isPDF = file.type === "application/pdf" || ext === ".pdf";
-      if (isPDF && typeof pdfjsLib === "undefined") {
-        alert("PDF processing library is still loading. Please wait a moment and try again.");
-        return;
-      }
-      if (!isPDF && typeof Tesseract === "undefined") {
-        alert("OCR library is still loading. Please wait a moment and try again.");
-        return;
-      }
-
-      dropZone.hidden = true;
-      progressEl.hidden = false;
-      importAborted = false;
-
-      const onProgress = (pct, msg) => {
-        if (importAborted) return;
-        progressFill.style.width = Math.min(pct, 100) + "%";
-        progressDetail.textContent = msg;
-      };
-
-      try {
-        let extractedText;
-
-        if (isPDF) {
-          progressLabel.textContent = "Processing PDF...";
-          extractedText = await extractTextFromPDF(file, onProgress);
-        } else {
-          progressLabel.textContent = "Processing Image...";
-          extractedText = await extractTextFromImage(file, onProgress);
-        }
-
-        if (importAborted) return;
-
-        onProgress(100, "Parsing results...");
-        const { categoryTotals, unmatchedLines } = parseExtractedText(extractedText);
-
-        if (categoryTotals.size === 0) {
-          alert("No furniture items could be identified in this file. Please check that the document contains a furniture quote with item names and quantities.");
-          resetImportUI();
-          return;
-        }
-
-        showImportModal(categoryTotals, unmatchedLines);
-      } catch (err) {
-        if (!importAborted) {
-          console.error("Import error:", err);
-          alert("Error processing file: " + err.message);
-        }
-      } finally {
-        resetImportUI();
+        if(tagQty>1)break;
       }
     }
+    // Build description from first few meaningful words (handles single-word-per-line PDFs)
+    const descWords=groupLines
+      .map(l=>l.trim())
+      .filter(l=>l.length>2&&l!==tag&&!/^[A-Z0-9][A-Z0-9\-\.\/]{4,}$/.test(l)&&!/^\$/.test(l)&&!/^https?:/.test(l)&&!/^\d+["′\d]/.test(l))
+      .slice(0,6);
+    const descLine=(descWords.join(' ')||groupLines[0]).substring(0,90);
+    const confidence=bestIndex!==null?(bestLen>=5?'confident':'uncertain'):'unrecognized';
+    items.push({tag,desc:descLine.trim(),categoryIndex:bestIndex,qty:tagQty,confidence});
+  }
+  return items;
+}
 
-    function resetImportUI() {
-      document.getElementById("drop-zone").hidden = false;
-      document.getElementById("import-progress").hidden = true;
-      document.getElementById("progress-fill").style.width = "0%";
-      document.getElementById("file-input").value = "";
-    }
-
-    /* ======================================================
-       CONFIRMATION MODAL
-    ====================================================== */
-    let pendingImportData = null;
-
-    function showImportModal(categoryTotals, unmatchedLines) {
-      pendingImportData = categoryTotals;
-      const list = document.getElementById("import-results-list");
-      const info = document.getElementById("modal-info");
-      const unmatched = document.getElementById("modal-unmatched");
-
-      let totalItems = 0;
-      let html = "";
-      for (const [index, data] of categoryTotals) {
-        totalItems += data.qty;
-        html += '<div class="import-result-row">' +
-          '<span class="import-result-category">' + PRODUCTS[index].name + '</span>' +
-          '<span class="import-result-qty">' + data.qty + '</span>' +
-          '</div>';
+function classifyByLines(lines){
+  const items=[];
+  const seenCat=new Map();
+  for(let i=0;i<lines.length;i++){
+    const r=classifyLine(lines[i]);
+    if(!r) continue;
+    let qty=r.quantity;
+    // Backward scan first (handles Cushman-style: qty row precedes description row)
+    // Skips price strings, brand/model codes (no-space alphanumeric), and spacers
+    if(qty===0){
+      for(let j=i-1;j>=Math.max(i-6,0);j--){
+        const adj=lines[j].trim();
+        if(!adj)continue;
+        if(/^\$[\d,]+/.test(adj))continue;                   // price
+        if(/^[A-Z0-9][A-Z0-9\-\.\/]{3,}$/.test(adj))continue; // model/brand code (no spaces)
+        if(/^\d{1,4}$/.test(adj)){qty=parseInt(adj,10);break;}
+        // Try stripping prices + model codes from mixed table-row lines (e.g. "1 4 AP-PD-03055-BN $1,670.45 $6,681.80")
+        const stripped=adj.replace(/\$[\d,]+\.?\d*/g,'').replace(/\b[A-Z]{2,3}-[A-Z0-9\.\-]+\b/g,'').replace(/\s+/g,' ').trim();
+        const bq=extractQuantity(stripped);
+        if(bq>0&&bq<500){qty=bq;break;}
+        break; // stop on descriptive text
       }
-      list.innerHTML = html;
-      info.textContent = "Found " + categoryTotals.size + " categor" + (categoryTotals.size === 1 ? "y" : "ies") + " with " + totalItems + " total items.";
-
-      if (unmatchedLines.length > 0) {
-        unmatched.hidden = false;
-        unmatched.textContent = unmatchedLines.length + " line(s) matched a category but had no quantity: " +
-          unmatchedLines.slice(0, 5).join("; ") + (unmatchedLines.length > 5 ? "..." : "");
+    }
+    // Forward scan fallback (handles styles where qty follows description)
+    if(qty===0){
+      for(let j=i+1;j<=Math.min(i+4,lines.length-1);j++){
+        const adj=lines[j].trim();
+        if(/^\d{1,4}$/.test(adj)){qty=parseInt(adj,10);break;}
+        const q=extractQuantity(adj);
+        if(q>0){qty=q;break;}
+      }
+    }
+    if(qty>0){
+      if(seenCat.has(r.categoryIndex)){
+        seenCat.get(r.categoryIndex).qty+=qty;
       } else {
-        unmatched.hidden = true;
+        const item={tag:null,desc:r.rawLine.substring(0,90),categoryIndex:r.categoryIndex,qty,confidence:'confident'};
+        seenCat.set(r.categoryIndex,item);
+        items.push(item);
       }
-
-      document.getElementById("import-modal").hidden = false;
+    } else {
+      items.push({tag:null,desc:r.rawLine.substring(0,90),categoryIndex:r.categoryIndex,qty:0,confidence:'uncertain'});
     }
+  }
+  return items;
+}
 
-    function hideImportModal() {
-      document.getElementById("import-modal").hidden = true;
-      pendingImportData = null;
+/* ======================================================
+   PDF / IMAGE EXTRACTION
+====================================================== */
+let importAborted=false;
+async function extractPDF(file,onProg){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  const n=pdf.numPages;
+  let txt='';
+  onProg(10,'Reading PDF ('+n+' page'+(n>1?'s':'')+')…');
+  for(let i=1;i<=n;i++){
+    const pg=await pdf.getPage(i);
+    const c=await pg.getTextContent();
+    txt+=c.items.map(it=>it.str).join('\n')+'\n';
+    onProg(10+40*i/n,'Page '+i+' of '+n+'…');
+  }
+  if(txt.trim().split(/\s+/).filter(w=>w.length>2).length>10){onProg(90,'Done');return txt;}
+  onProg(50,'Scanned PDF — running OCR…');
+  txt='';
+  const w=await Tesseract.createWorker('eng');
+  for(let i=1;i<=n;i++){
+    const pg=await pdf.getPage(i);
+    const vp=pg.getViewport({scale:2.0});
+    const cvs=document.createElement('canvas');
+    cvs.width=vp.width;cvs.height=vp.height;
+    await pg.render({canvasContext:cvs.getContext('2d'),viewport:vp}).promise;
+    const{data:{text}}=await w.recognize(cvs);
+    txt+=text+'\n';
+    onProg(50+45*i/n,'OCR page '+i+'…');
+  }
+  await w.terminate();
+  onProg(98,'OCR done');
+  return txt;
+}
+async function extractImage(file,onProg){
+  onProg(10,'Loading OCR…');
+  const w=await Tesseract.createWorker('eng');
+  onProg(30,'Running OCR…');
+  const{data:{text}}=await w.recognize(file);
+  await w.terminate();
+  onProg(95,'Done');
+  return text;
+}
+
+function extractQuoteSubtotal(text){
+  // Look for subtotal lines — return the largest value found (handles multi-page quotes)
+  const candidates=[];
+  const lines=text.split(/\n/);
+  for(const line of lines){
+    // Match: "Subtotal $117,246.00" or "Sub-Total: 117,246" or "Product Subtotal $12,345"
+    const m=line.match(/\b(?:subtotal|sub.total|product\s+subtotal|merchandise\s+total|products\s+total)\b[^\d$]*([\d,]{4,}\.?\d*)/i);
+    if(m){
+      const v=parseFloat(m[1].replace(/,/g,''));
+      if(v>100) candidates.push(v);
     }
+  }
+  return candidates.length>0?Math.max(...candidates):null;
+}
 
-    function applyImportToCalculator() {
-      if (!pendingImportData) return;
-      const rows = document.querySelectorAll(".product-row");
-      for (const [index, data] of pendingImportData) {
-        const row = rows[index];
-        if (row) {
-          row.querySelector(".qty-input").value = data.qty;
+async function parseExcelStructured(file,onProg){
+  onProg(10,'Reading Excel…');
+  const buf=await file.arrayBuffer();
+  const wb=XLSX.read(buf,{type:'array'});
+  const items=[];
+  for(const sheetName of wb.SheetNames){
+    const ws=wb.Sheets[sheetName];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+    // Find header row — scan first 20 rows for one containing both a tag-like and qty-like column
+    let headerRow=-1,colTag=-1,colQty=-1,colProduct=-1,colElement=-1;
+    for(let r=0;r<Math.min(20,rows.length);r++){
+      const cells=rows[r].map(c=>String(c).toLowerCase().trim());
+      const tIdx=cells.findIndex(c=>c==='tag'||c==='tag #'||c==='tag no'||c==='tag no.'||c==='item tag');
+      const qIdx=cells.findIndex(c=>c==='qty'||c==='quantity'||c==='q\'ty');
+      if(tIdx>=0&&qIdx>=0){
+        headerRow=r; colTag=tIdx; colQty=qIdx;
+        colProduct=cells.findIndex(c=>c.includes('product name')||c==='product');
+        colElement=cells.findIndex(c=>c==='element'||c==='description'||c==='item'||c==='item description'||c==='furniture item');
+        break;
+      }
+    }
+    if(headerRow===-1) continue; // sheet has no recognisable header — skip
+    for(let r=headerRow+1;r<rows.length;r++){
+      const row=rows[r];
+      const tag=colTag>=0?String(row[colTag]||'').trim():'';
+      const rawQty=colQty>=0?row[colQty]:'';
+      const qty=parseInt(String(rawQty).replace(/[^0-9]/g,''),10)||1;
+      const productName=colProduct>=0?String(row[colProduct]||'').trim():'';
+      const element=colElement>=0?String(row[colElement]||'').trim():'';
+      if(!tag&&!productName&&!element) continue;
+      const combined=[productName,element].filter(Boolean).join(' ').toLowerCase();
+      let bestIndex=null,bestLen=0;
+      for(const cat of CATEGORY_KEYWORDS){
+        for(const kw of cat.keywords){
+          if(combined.includes(kw)&&kw.length>bestLen){bestLen=kw.length;bestIndex=cat.index;}
         }
       }
-      recalculate();
-      hideImportModal();
+      if(bestIndex===null){const libIdx=lookupLibrary(combined);if(libIdx!==null){bestIndex=libIdx;bestLen=6;}}
+      if(bestIndex===0||bestIndex===1){const dims=extractDimensions(combined);if(dims){const mx=Math.max(dims[0],dims[1]);bestIndex=mx>=72?1:0;}}
+      if(bestIndex===6||bestIndex===7){const dims=extractDimensions(combined);if(dims){const mx=Math.max(dims[0],dims[1]);bestIndex=mx>=96?7:6;}}
+      const desc=(productName||element||tag).substring(0,90);
+      const confidence=bestIndex!==null?(bestLen>=5?'confident':'uncertain'):'unrecognized';
+      items.push({tag,desc,categoryIndex:bestIndex,qty,confidence});
     }
+  }
+  onProg(90,'Done');
+  return{mode:'excel',items};
+}
 
-    /* ======================================================
-       CORE CALCULATOR (unchanged)
-    ====================================================== */
-    function fmt(n) {
-      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
+async function processFiles(fileList){
+  const files=Array.from(fileList).filter(f=>{
+    const ext=f.name.split('.').pop().toLowerCase();
+    return f.type==='application/pdf'||ext==='pdf'||/\.(jpe?g|png)$/i.test(f.name)||ext==='xlsx'||ext==='xls';
+  });
+  if(!files.length)return;
 
-    function renderFees() {
-      const c = document.getElementById("fees-container");
-      c.innerHTML = FEES.map((fee, i) => `
-        <div class="fee-row">
-          <label>${fee.name}</label>
-          <div class="input-group">
-            <span class="currency-prefix">$</span>
-            <input type="number" min="0" step="0.01" value="${fee.price}" class="fee-input" data-index="${i}" aria-label="${fee.name}">
-          </div>
-        </div>
-      `).join("");
-    }
+  const dz=document.getElementById('drop-zone');
+  const prog=document.getElementById('import-progress');
+  const fill=document.getElementById('prog-fill');
+  const label=document.getElementById('prog-label');
+  const detail=document.getElementById('prog-detail');
 
-    function renderProducts() {
-      const c = document.getElementById("products-container");
-      c.innerHTML = PRODUCTS.map((p, i) => `
-        <div class="product-row" data-index="${i}">
-          <div class="category-name">${p.name}</div>
-          <div class="price-cell">
-            <div class="input-group">
-              <span class="currency-prefix">$</span>
-              <input type="number" min="0" step="0.01" value="${p.price}" class="price-input" aria-label="${p.name} price per unit">
-            </div>
-          </div>
-          <div class="qty-cell">
-            <input type="number" min="0" step="1" value="0" class="qty-input" aria-label="${p.name} quantity">
-          </div>
-          <span class="line-total">$0.00</span>
-        </div>
-      `).join("");
-    }
+  // Check libraries
+  for(const f of files){
+    const fname=f.name.toLowerCase();
+    const isPDF=f.type==='application/pdf'||fname.endsWith('.pdf');
+    const isXLS=fname.endsWith('.xlsx')||fname.endsWith('.xls');
+    if(isPDF&&typeof pdfjsLib==='undefined'){alert('PDF library still loading, wait a moment.');return;}
+    if(!isPDF&&!isXLS&&typeof Tesseract==='undefined'){alert('OCR library still loading, wait a moment.');return;}
+    if(isXLS&&typeof XLSX==='undefined'){alert('Excel library still loading, wait a moment.');return;}
+  }
 
-    function recalculate() {
-      let installSubtotal = 0;
-      document.querySelectorAll(".product-row").forEach(row => {
-        const price = parseFloat(row.querySelector(".price-input").value) || 0;
-        const qty = parseInt(row.querySelector(".qty-input").value, 10) || 0;
-        const total = Math.max(0, price) * Math.max(0, qty);
-        installSubtotal += total;
-        const el = row.querySelector(".line-total");
-        el.textContent = fmt(total);
-        el.classList.toggle("has-value", total > 0);
-      });
+  dz.hidden=true;prog.hidden=false;importAborted=false;
 
-      let feesSubtotal = 0;
-      document.querySelectorAll(".fee-input").forEach(input => {
-        feesSubtotal += Math.max(0, parseFloat(input.value) || 0);
-      });
+  const allItems=[];
+  let combinedSubtotal=0;
+  const fileCount=files.length;
 
-      document.getElementById("install-subtotal").textContent = fmt(installSubtotal);
-      document.getElementById("fees-subtotal").textContent = fmt(feesSubtotal);
-      document.getElementById("summary-install").textContent = fmt(installSubtotal);
-      document.getElementById("summary-fees").textContent = fmt(feesSubtotal);
-      document.getElementById("grand-total").textContent = fmt(installSubtotal + feesSubtotal);
-    }
-
-    /* ======================================================
-       INITIALIZATION
-    ====================================================== */
-    document.addEventListener("DOMContentLoaded", () => {
-      // Render calculator first (this never fails)
-      renderFees();
-      renderProducts();
-      recalculate();
-
-      // Calculator events
-      document.getElementById("fees-container").addEventListener("input", recalculate);
-      document.getElementById("products-container").addEventListener("input", recalculate);
-
-      document.getElementById("btn-reset").addEventListener("click", () => {
-        document.querySelectorAll(".qty-input").forEach(input => { input.value = 0; });
-        recalculate();
-      });
-
-      document.getElementById("btn-print").addEventListener("click", () => window.print());
-
-      // Prevent browser from opening dropped files outside the drop zone
-      document.addEventListener("dragover", (e) => e.preventDefault());
-      document.addEventListener("drop", (e) => e.preventDefault());
-
-      // === Drop Zone Events ===
-      const dropZone = document.getElementById("drop-zone");
-      const fileInput = document.getElementById("file-input");
-
-      dropZone.addEventListener("dragenter", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.add("drag-over");
-      });
-      dropZone.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.add("drag-over");
-      });
-      dropZone.addEventListener("dragleave", (e) => {
-        e.preventDefault();
-        if (!dropZone.contains(e.relatedTarget)) {
-          dropZone.classList.remove("drag-over");
-        }
-      });
-      dropZone.addEventListener("drop", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.remove("drag-over");
-        if (e.dataTransfer.files.length > 0) processImportedFile(e.dataTransfer.files[0]);
-      });
-
-      // Browse button — only this handler triggers the file input
-      document.getElementById("btn-browse").addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        fileInput.click();
-      });
-
-      // Click anywhere on drop zone (except browse button) also triggers file input
-      dropZone.addEventListener("click", (e) => {
-        // Don't double-trigger if browse button was clicked
-        if (e.target.id === "btn-browse" || e.target.closest("#btn-browse")) return;
-        fileInput.click();
-      });
-
-      dropZone.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
-      });
-
-      fileInput.addEventListener("change", (e) => {
-        if (e.target.files.length > 0) processImportedFile(e.target.files[0]);
-      });
-
-      // Cancel import
-      document.getElementById("btn-cancel-import").addEventListener("click", () => {
-        importAborted = true;
-        resetImportUI();
-      });
-
-      // Modal events
-      document.getElementById("btn-import-apply").addEventListener("click", applyImportToCalculator);
-      document.getElementById("btn-import-cancel").addEventListener("click", hideImportModal);
-      document.getElementById("btn-modal-close").addEventListener("click", hideImportModal);
-      document.getElementById("import-modal").addEventListener("click", (e) => {
-        if (e.target === e.currentTarget) hideImportModal();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") hideImportModal();
-      });
-
-      // Configure PDF.js worker (only if library loaded)
-      if (typeof pdfjsLib !== "undefined") {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+  try{
+    for(let i=0;i<files.length;i++){
+      if(importAborted)return;
+      const file=files[i];
+      const fname=file.name.toLowerCase();
+      const isPDF=file.type==='application/pdf'||fname.endsWith('.pdf');
+      const isXLS=fname.endsWith('.xlsx')||fname.endsWith('.xls');
+      const fileLabel=fileCount>1?`File ${i+1}/${fileCount}: ${file.name.substring(0,30)}`:(isPDF?'Processing PDF…':isXLS?'Processing Excel…':'Processing Image…');
+      label.textContent=fileLabel;
+      // Scale progress range per file: 0–100 split across files
+      const base=i/fileCount*100, range=100/fileCount;
+      const onProg=(p,msg)=>{if(importAborted)return;fill.style.width=Math.min(base+p/100*range,100)+'%';detail.textContent=msg;};
+      let parseResult;
+      if(isXLS){
+        parseResult=await parseExcelStructured(file,onProg);
+      }else{
+        const txt=isPDF?await extractPDF(file,onProg):await extractImage(file,onProg);
+        if(importAborted)return;
+        parseResult=parseTextSmart(txt);
+        const qs=extractQuoteSubtotal(txt);
+        if(qs) combinedSubtotal+=qs;
       }
+      if(importAborted)return;
+      const{items}=parseResult;
+      allItems.push(...items);
+    }
 
+    if(allItems.length===0){alert('No furniture items found in any of the files.');resetImport();return;}
+    if(combinedSubtotal>0) document.getElementById('quote-subtotal-input').value=combinedSubtotal;
+    const modeLabel=fileCount>1?`${fileCount} quotes combined`:'auto-detected';
+    showReviewModal(modeLabel,allItems,fileCount);
+  }catch(e){if(!importAborted){console.error(e);alert('Error: '+e.message);}}
+  finally{resetImport();}
+}
+function resetImport(){
+  document.getElementById('drop-zone').hidden=false;
+  document.getElementById('import-progress').hidden=true;
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('file-input').value='';
+}
+
+/* ======================================================
+   REVIEW MODAL
+====================================================== */
+let pendingReview=null;
+let lastImport=null; // persists after modal is closed so user can reopen
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function buildCatOptions(selectedIndex){
+  return '<option value="-1">— Skip this item —</option>'+
+    PRODUCTS.map((p,i)=>`<option value="${i}"${i===selectedIndex?' selected':''}>${escHtml(p.name)}</option>`).join('');
+}
+
+function buildReviewItem(item,rid,defaultChecked){
+  const tagHtml=item.tag?`<span class="ri-tag">${escHtml(item.tag)}</span>`:'';
+  const checked=defaultChecked?' checked':'';
+  return `<div class="review-item ri-${item.confidence}" data-rid="${rid}">
+    <div class="ri-top">${tagHtml}<div class="ri-desc">${escHtml(item.desc)}</div></div>
+    <div class="ri-bottom">
+      <select class="rcat-sel">${buildCatOptions(item.categoryIndex)}</select>
+      <div class="ri-qty-wrap"><span>Qty</span><input type="number" class="rqty" value="${item.qty||1}" min="0"></div>
+      <label class="ri-include-wrap"><input type="checkbox" class="rinclude"${checked}><span>Include</span></label>
+    </div>
+  </div>`;
+}
+
+function updateSkipWarning(){
+  const rows=document.querySelectorAll('#review-modal .review-item');
+  let skipped=0;
+  rows.forEach(el=>{
+    const inc=el.querySelector('.rinclude');
+    const cat=parseInt(el.querySelector('.rcat-sel').value,10);
+    if(inc&&inc.checked&&cat<0)skipped++;
+  });
+  const warn=document.getElementById('review-skip-warning');
+  if(skipped>0){
+    warn.hidden=false;
+    warn.innerHTML=`⚠️ ${skipped} item${skipped!==1?'s':''} set to "Skip" — they won't be applied. <button onclick="document.getElementById('review-skip-warning').hidden=true" title="Dismiss">×</button>`;
+  } else {
+    warn.hidden=true;
+  }
+}
+
+function showReviewModal(mode,items,fileCount){
+  lastImport={mode,items,fileCount};
+  document.getElementById('review-reopen-bar').style.display='block';
+  pendingReview=items;
+  const modeLabel=mode==='tags'?'SF/AF tag grouping':mode==='lines'?'line-by-line':mode;
+  const infoEl=document.getElementById('review-info');
+  infoEl.textContent=`Found ${items.length} item${items.length!==1?'s':''} · ${modeLabel}`;
+  // Combined-quote economy of scale banner
+  let banner=document.getElementById('review-combined-banner');
+  if(!banner){banner=document.createElement('div');banner.id='review-combined-banner';infoEl.after(banner);}
+  if(fileCount>1){
+    banner.style.cssText='margin:8px 0;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:12px;color:#1d4ed8';
+    banner.textContent=`📦 ${fileCount} quotes merged — truck & dump fees calculated once for the combined job`;
+    banner.hidden=false;
+  }else{banner.hidden=true;}
+  // Reset manual section
+  document.getElementById('review-manual-section').hidden=true;
+  document.getElementById('review-manual-list').innerHTML='';
+  // Populate manual-add category dropdown
+  const manCat=document.getElementById('manual-cat');
+  manCat.innerHTML='<option value="-1">— Category —</option>'+
+    PRODUCTS.map((p,i)=>`<option value="${i}">${escHtml(p.name)}</option>`).join('');
+  const confident=items.filter(i=>i.confidence==='confident');
+  const uncertain=items.filter(i=>i.confidence==='uncertain');
+  const unrecognized=items.filter(i=>i.confidence==='unrecognized');
+
+  document.getElementById('review-confident-hd').textContent=`✅ Matched (${confident.length})`;
+  document.getElementById('review-confident-list').innerHTML=
+    confident.map(item=>buildReviewItem(item,items.indexOf(item),true)).join('');
+
+  const uSec=document.getElementById('review-uncertain-section');
+  if(uncertain.length>0){
+    uSec.hidden=false;
+    document.getElementById('review-uncertain-hd').textContent=`⚠️ Uncertain (${uncertain.length}) — assign category`;
+    document.getElementById('review-uncertain-list').innerHTML=
+      uncertain.map(item=>buildReviewItem(item,items.indexOf(item),true)).join('');
+  } else { uSec.hidden=true; }
+
+  const urSec=document.getElementById('review-unrecognized-section');
+  if(unrecognized.length>0){
+    urSec.hidden=false;
+    document.getElementById('review-unrecognized-list').innerHTML=
+      unrecognized.map(item=>buildReviewItem(item,items.indexOf(item),false)).join('');
+  } else { urSec.hidden=true; }
+
+  document.getElementById('review-skip-warning').hidden=true;
+  document.getElementById('review-modal').hidden=false;
+}
+
+function hideReviewModal(){document.getElementById('review-modal').hidden=true;pendingReview=null;/* lastImport intentionally kept */}
+
+function applyReview(){
+  const totals=new Map();
+  document.querySelectorAll('#review-modal .review-item').forEach(el=>{
+    if(!el.querySelector('.rinclude').checked) return;
+    const catIdx=parseInt(el.querySelector('.rcat-sel').value,10);
+    if(catIdx<0) return;
+    const qty=Math.max(0,parseInt(el.querySelector('.rqty').value,10)||0);
+    if(qty===0) return;
+    totals.set(catIdx,(totals.get(catIdx)||0)+qty);
+  });
+  if(totals.size===0){hideReviewModal();return;}
+  document.querySelectorAll('.product-row').forEach(row=>{
+    const idx=parseInt(row.dataset.index,10);
+    if(totals.has(idx)) row.querySelector('.qty-input').value=totals.get(idx);
+  });
+  showAllRows=false; // auto-collapse to active items after import
+  recalculate();
+  hideReviewModal();
+}
+
+/* ======================================================
+   RENDER PRODUCTS
+====================================================== */
+function getRate(p){ return Math.round(p.crew * p.midHrs * BASE_WAGE()); }
+
+function renderProducts(){
+  const c=document.getElementById('products-container');
+  // Sort alphabetically for display but keep original index in data-index
+  const sorted=PRODUCTS.map((p,i)=>({p,i})).sort((a,b)=>a.p.name.localeCompare(b.p.name));
+  c.innerHTML=sorted.map(({p,i})=>{
+    const rate=getRate(p);
+    const tip=PRODUCT_TOOLTIPS[i]?`<span class="info-tip"><span class="tip-icon">i</span><span class="tip-box">${PRODUCT_TOOLTIPS[i]}</span></span>`:'';
+    return`<div class="product-row" data-index="${i}">
+      <div><div class="cat-name">${p.name}${tip}</div></div>
+      <div class="price-cell cell-right delivery-hide">
+        <div class="input-group"><span class="prefix">$</span>
+        <input type="number" min="0" step="1" value="${rate}" class="price-input" style="width:90px" aria-label="${p.name} rate"></div>
+      </div>
+      <span class="line-total delivery-hide">$0.00</span>
+      <div class="cell-right">
+        <input type="number" min="0" step="1" value="0" class="qty-input" style="width:64px" aria-label="${p.name} qty">
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ======================================================
+   CORE RECALCULATE
+====================================================== */
+let dumpOvr=false,truckOvr=false,deliveryOnly=false,showAllRows=true;
+
+function restripeAndFilter(){
+  let visIdx=0;
+  document.querySelectorAll('.product-row').forEach(row=>{
+    const qty=parseInt(row.querySelector('.qty-input').value)||0;
+    const hide=!showAllRows&&qty===0;
+    row.style.display=hide?'none':'';
+    if(!hide){row.classList.toggle('alt-row',visIdx%2===1);visIdx++;}
+    else{row.classList.remove('alt-row');}
+  });
+  // Update toggle button label
+  const total=document.querySelectorAll('.product-row').length;
+  const active=document.querySelectorAll('.product-row:not([style*="display: none"])').length;
+  const btn=document.getElementById('btn-toggle-rows');
+  if(btn) btn.textContent=showAllRows?`Active only (${active} shown)`:`Show all (${total})`;
+}
+
+function toggleRowVisibility(){
+  showAllRows=!showAllRows;
+  restripeAndFilter();
+}
+
+function recalculate(){
+  let installSubtotal=0,totalItems=0,wu=0,totalLabourHrs=0,totalCrew=0;
+
+  document.querySelectorAll('.product-row').forEach(row=>{
+    const idx=parseInt(row.dataset.index,10);
+    const p=PRODUCTS[idx];
+    const rate=parseFloat(row.querySelector('.price-input').value)||0;
+    const qty=Math.max(0,parseInt(row.querySelector('.qty-input').value)||0);
+    const total=deliveryOnly?0:Math.max(0,rate)*qty;
+    installSubtotal+=total;totalItems+=qty;
+    wu+=qty*p.wu;
+    totalLabourHrs+=qty*p.crew*p.midHrs;
+    totalCrew=Math.max(totalCrew,qty>0?p.crew:0);
+    const el=row.querySelector('.line-total');
+    if(!deliveryOnly){el.textContent=fmt(total);el.classList.toggle('active',total>0);}
+  });
+
+  // Custom one-off items
+  document.querySelectorAll('.custom-item-row').forEach(row=>{
+    const price=parseFloat(row.querySelector('.custom-price').value)||0;
+    const qty=Math.max(0,parseInt(row.querySelector('.custom-qty').value)||0);
+    const total=price*qty;
+    installSubtotal+=total;
+    totalItems+=qty;
+    row.querySelector('.custom-line-total').textContent=fmt(total);
+  });
+
+  // Minimum labour fee of $100 (2 hrs × $50/hr) when any items are present (install mode only)
+  let installMinApplied=false;
+  if(!deliveryOnly && totalItems>0){
+    if(installSubtotal<100) installMinApplied=true;
+    installSubtotal=Math.max(100, installSubtotal);
+  }
+
+  // fees (delivery-only: truck still applies, dump = $0)
+  const suggested=computeFees(wu, installSubtotal);
+  const dumpInput=document.getElementById('fee-dump');
+  const truckInput=document.getElementById('fee-truck');
+  if(!dumpOvr)dumpInput.value=deliveryOnly?0:Math.round(suggested.dump);
+  if(!truckOvr)truckInput.value=Math.round(suggested.truck);
+  document.getElementById('fee-dump-hint').textContent=suggested.label+' · '+Math.round(wu)+' units';
+  const pct=Math.round(getTruckPct()*100);
+  const hintSuffix=suggested.truck<=suggested.truckMin?'· min applied':'· '+pct+'% of labour';
+  document.getElementById('fee-truck-hint').textContent=hintSuffix;
+  document.getElementById('truck-sub').textContent=suggested.truckType+' · auto-calculated';
+  dumpInput.classList.toggle('fee-override',dumpOvr);
+  truckInput.classList.toggle('fee-override',truckOvr);
+
+  const feesDump=Math.max(0,parseFloat(dumpInput.value)||0);
+  const feesTruck=Math.max(0,parseFloat(truckInput.value)||0);
+  const feesTotal=feesDump+feesTruck;
+
+  // after hours & adjustments
+  const afterHours=document.getElementById('afterhours-cb').checked;
+  const margin=Math.max(0,parseFloat(document.getElementById('margin-pct').value)||0)/100;
+  const contingency=Math.max(0,parseFloat(document.getElementById('contingency-pct').value)||0)/100;
+
+  let base=installSubtotal+feesTotal;
+  const ahSurcharge=afterHours?base*0.50:0;
+  base+=ahSurcharge;
+  const contAmt=base*contingency;
+  base+=contAmt;
+  const marginAmt=base*margin;
+  const grandTotal=base+marginAmt;
+
+  // badge
+  document.getElementById('item-badge').textContent=totalItems+(totalItems===1?' item':' items');
+
+  // cost breakdown boxes
+  const labourBoxLabel=document.querySelector('#cb-labour')?.closest('.cost-box')?.querySelector('.cb-label');
+  if(labourBoxLabel)labourBoxLabel.textContent=deliveryOnly?'Delivery Items':'Labour Cost';
+  document.getElementById('cb-labour').textContent=deliveryOnly?totalItems+' item'+(totalItems!==1?'s':''):fmt(installSubtotal);
+  document.getElementById('cb-labour-sub').textContent=deliveryOnly?suggested.truckType:totalLabourHrs.toFixed(1)+' hrs · '+Math.max(1,Math.ceil(totalCrew))+' crew';
+  document.getElementById('cb-fees').textContent=fmt(feesTotal);
+  document.getElementById('cb-fees-sub').textContent=deliveryOnly?suggested.truckType:suggested.truckType+' + dump';
+  document.getElementById('cb-total').textContent=fmt(grandTotal);
+  const marginLabel=margin>0?'+'+(margin*100).toFixed(0)+'% margin':'at cost';
+  document.getElementById('cb-margin-sub').textContent=marginLabel+(afterHours?' · after-hours':'');
+
+  // after-hours label
+  const ahLabel=document.getElementById('ah-label');
+  ahLabel.classList.toggle('ah-active',afterHours);
+
+  // summary — hide install labour row in delivery-only
+  const sumInstallRow=document.getElementById('sum-install')?.closest('.summary-row');
+  if(sumInstallRow)sumInstallRow.style.display=deliveryOnly?'none':'flex';
+  const sumDumpRow=document.getElementById('sum-dump')?.closest('.summary-row');
+  if(sumDumpRow)sumDumpRow.style.display=deliveryOnly?'none':'flex';
+  const labourSubtotalRow=document.getElementById('install-subtotal')?.closest('.subtotal-row');
+  if(labourSubtotalRow)labourSubtotalRow.style.display=deliveryOnly?'none':'flex';
+
+  document.getElementById('install-subtotal').textContent=fmt(installSubtotal);
+  document.getElementById('fees-subtotal').textContent=fmt(feesTotal);
+  document.getElementById('sum-install').textContent=fmt(installSubtotal);
+  document.getElementById('sum-truck').textContent=fmt(feesTruck);
+  document.getElementById('sum-dump').textContent=fmt(feesDump);
+
+  const ahRow=document.getElementById('sum-ah-row');
+  ahRow.style.display=afterHours?'flex':'none';
+  document.getElementById('sum-ah').textContent=fmt(ahSurcharge);
+
+  const contRow=document.getElementById('sum-cont-row');
+  contRow.style.display=contingency>0?'flex':'none';
+  document.getElementById('sum-cont').textContent=fmt(contAmt);
+
+  document.getElementById('grand-total').textContent=fmt(grandTotal);
+  const minNote=document.getElementById('min-install-note');
+  if(minNote) minNote.style.display=installMinApplied?'block':'none';
+
+  // Sticky bar
+  document.getElementById('stb-amount').textContent=fmt(grandTotal);
+  document.getElementById('stb-items').textContent=totalItems+(totalItems===1?' item':' items');
+
+  restripeAndFilter();
+
+  // Rate comparison (revenue field hidden, always use grandTotal)
+  const revenueVal = grandTotal;
+  const qs=Math.max(0,parseFloat(document.getElementById('quote-subtotal-input')?.value)||0);
+  const oldRatePct=Math.max(0,parseFloat(document.getElementById('old-rate-pct')?.value)||22.5);
+  const diCharge=revenueVal>0?revenueVal:grandTotal; // prefer revenue; fall back to cost
+  document.getElementById('old-rate-label').textContent='Old rate ('+oldRatePct+'%) would be';
+  const verdictEl=document.getElementById('rate-verdict');
+  if(qs>0&&diCharge>0){
+    const oldAmt=qs*oldRatePct/100;
+    const yourPct=(diCharge/qs)*100;
+    const diff=yourPct-oldRatePct;
+    document.getElementById('old-rate-amt').textContent=fmt(oldAmt);
+    document.getElementById('your-di-display').textContent=fmt(diCharge)+' ('+yourPct.toFixed(1)+'%)';
+    verdictEl.style.display='block';
+    if(diff<=-2){
+      verdictEl.style.background='#dcfce7';verdictEl.style.color='#166534';
+      verdictEl.textContent='✅ '+Math.abs(diff).toFixed(1)+'% below old rate — you\'re charging less';
+    } else if(diff<=2){
+      verdictEl.style.background='#fef9c3';verdictEl.style.color='#713f12';
+      verdictEl.textContent='≈ Within 2% of old rate — well aligned';
+    } else {
+      verdictEl.style.background='#fee2e2';verdictEl.style.color='#7f1d1d';
+      verdictEl.textContent='⚠️ '+diff.toFixed(1)+'% above old rate — higher than before';
+    }
+  } else {
+    document.getElementById('old-rate-amt').textContent='—';
+    document.getElementById('your-di-display').textContent='—';
+    verdictEl.style.display='none';
+  }
+}
+
+function fmt(n){return'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+/* ======================================================
+   SAVED QUOTES (localStorage)
+====================================================== */
+const STORAGE_KEY='ffe_saved_quotes';
+function getSaved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}catch{return[];}}
+function setSaved(arr){localStorage.setItem(STORAGE_KEY,JSON.stringify(arr));}
+
+function captureState(){
+  const qtys={},rates={};
+  document.querySelectorAll('.product-row').forEach(row=>{
+    const i=parseInt(row.dataset.index,10);
+    qtys[i]=parseInt(row.querySelector('.qty-input').value)||0;
+    rates[i]=parseFloat(row.querySelector('.price-input').value)||0;
+  });
+  return{
+    qtys,rates,
+    truck:parseFloat(document.getElementById('fee-truck').value)||0,
+    dump:parseFloat(document.getElementById('fee-dump').value)||0,
+    afterhours:document.getElementById('afterhours-cb').checked,
+    margin:parseFloat(document.getElementById('margin-pct').value)||0,
+    contingency:parseFloat(document.getElementById('contingency-pct').value)||0,
+    truckOvr,dumpOvr,
+    grandTotal:document.getElementById('grand-total').textContent,
+  };
+}
+
+function loadState(state){
+  document.querySelectorAll('.product-row').forEach(row=>{
+    const i=parseInt(row.dataset.index,10);
+    if(state.qtys&&state.qtys[i]!==undefined)row.querySelector('.qty-input').value=state.qtys[i];
+    if(state.rates&&state.rates[i]!==undefined)row.querySelector('.price-input').value=state.rates[i];
+  });
+  if(state.truck!==undefined)document.getElementById('fee-truck').value=state.truck;
+  if(state.dump!==undefined)document.getElementById('fee-dump').value=state.dump;
+  if(state.afterhours!==undefined)document.getElementById('afterhours-cb').checked=state.afterhours;
+  if(state.margin!==undefined)document.getElementById('margin-pct').value=state.margin;
+  if(state.contingency!==undefined)document.getElementById('contingency-pct').value=state.contingency;
+  truckOvr=state.truckOvr||false;dumpOvr=state.dumpOvr||false;
+  recalculate();
+}
+
+function renderSaved(){
+  const list=document.getElementById('saved-list');
+  const saved=getSaved();
+  if(saved.length===0){list.innerHTML='<div class="empty-state">No saved quotes yet.<br>Fill in the calculator and click <strong>Save Quote</strong>.</div>';return;}
+  list.innerHTML=saved.map((s,i)=>`
+    <div class="saved-row">
+      <div class="saved-name">${s.name||'Untitled'}</div>
+      <div class="saved-date">${s.date||''}</div>
+      <div class="saved-total">${s.state?.grandTotal||'—'}</div>
+      <button class="btn btn-secondary btn-sm" onclick="loadSaved(${i})">Load</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteSaved(${i})">Delete</button>
+    </div>
+  `).join('');
+}
+
+function loadSaved(i){
+  const saved=getSaved();
+  if(saved[i]){loadState(saved[i].state);switchTab('calculator');}
+}
+function deleteSaved(i){
+  const saved=getSaved();saved.splice(i,1);setSaved(saved);renderSaved();
+}
+
+function saveQuote(name){
+  const saved=getSaved();
+  const now=new Date();
+  const date=now.toLocaleDateString('en-CA')+' '+now.toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'});
+  saved.unshift({name,date,state:captureState()});
+  setSaved(saved);renderSaved();
+}
+
+/* ======================================================
+   TABS
+====================================================== */
+function switchTab(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
+  if(id==='saved')renderSaved();
+}
+
+/* ======================================================
+   INIT
+====================================================== */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderProducts();recalculate();
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>switchTab(btn.dataset.tab));
+  });
+
+  // Calculator events
+  document.getElementById('fee-dump').addEventListener('input',()=>{dumpOvr=true;recalculate();});
+  document.getElementById('fee-truck').addEventListener('input',()=>{truckOvr=true;recalculate();});
+  document.getElementById('afterhours-cb').addEventListener('change',recalculate);
+  document.getElementById('margin-pct').addEventListener('input',recalculate);
+  document.getElementById('contingency-pct').addEventListener('input',recalculate);
+  document.getElementById('products-container').addEventListener('input',recalculate);
+
+  // Settings — rerender prices when wage changes
+  document.getElementById('set-wage').addEventListener('input',()=>{
+    document.querySelectorAll('.product-row').forEach(row=>{
+      const idx=parseInt(row.dataset.index,10);
+      row.querySelector('.price-input').value=getRate(PRODUCTS[idx]);
     });
-  </script>
+    recalculate();
+  });
+  ['set-truck-pct','set-dump-min','set-ah-wage'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',()=>{dumpOvr=false;truckOvr=false;recalculate();});
+  });
+
+  // Mode toggle (Installation vs Delivery Only)
+  window.setMode=function(mode){
+    deliveryOnly=(mode==='delivery');
+    document.getElementById('mode-install').classList.toggle('active',!deliveryOnly);
+    document.getElementById('mode-delivery').classList.toggle('active',deliveryOnly);
+    // Toggle delivery-mode class on the calculator tab for CSS targeting
+    document.getElementById('tab-calculator').classList.toggle('delivery-mode',deliveryOnly);
+    // Update card title
+    document.getElementById('install-items-title').textContent=deliveryOnly?'Items for Delivery':'Installation Items';
+    // Show/hide dump fee row
+    const dumpRow=document.getElementById('dump-fee-row');
+    if(dumpRow)dumpRow.style.display=deliveryOnly?'none':'flex';
+    // Reset dump override so it auto-zeroes in delivery mode
+    dumpOvr=false;
+    recalculate();
+  };
+
+  // Reset
+  document.getElementById('btn-reset').addEventListener('click',()=>{
+    document.querySelectorAll('.qty-input').forEach(el=>el.value=0);
+    document.getElementById('custom-items-container').innerHTML='';
+    dumpOvr=false;truckOvr=false;showAllRows=true;
+    document.getElementById('afterhours-cb').checked=false;
+    document.getElementById('margin-pct').value=0;
+    document.getElementById('contingency-pct').value=0;
+    recalculate();
+  });
+
+  // Custom one-off items
+  function addCustomItem(name='',price='',qty=1){
+    const container=document.getElementById('custom-items-container');
+    const row=document.createElement('div');
+    row.className='custom-item-row';
+    row.innerHTML=`
+      <input type="text" class="custom-name" placeholder="Item name…" value="${escHtml(name)}" style="width:100%">
+      <div class="input-group"><span class="prefix">$</span><input type="number" class="custom-price" min="0" step="1" placeholder="0" value="${price}" style="width:100%;padding-left:22px"></div>
+      <input type="number" class="custom-qty" min="0" step="1" value="${qty}" style="width:100%">
+      <span class="custom-line-total">$0.00</span>
+      <button class="btn-del-custom" title="Remove">×</button>`;
+    row.querySelector('.btn-del-custom').addEventListener('click',()=>{row.remove();recalculate();});
+    row.querySelector('.custom-price').addEventListener('input',recalculate);
+    row.querySelector('.custom-qty').addEventListener('input',recalculate);
+    container.appendChild(row);
+    recalculate();
+    row.querySelector('.custom-name').focus();
+  }
+  document.getElementById('btn-add-custom').addEventListener('click',()=>addCustomItem());
+
+
+  // Save
+  document.getElementById('btn-save').addEventListener('click',()=>{
+    document.getElementById('save-name').value='';
+    document.getElementById('save-modal').hidden=false;
+    document.getElementById('save-name').focus();
+  });
+  document.getElementById('btn-save-modal-close').addEventListener('click',()=>document.getElementById('save-modal').hidden=true);
+  document.getElementById('btn-save-cancel').addEventListener('click',()=>document.getElementById('save-modal').hidden=true);
+  document.getElementById('btn-save-confirm').addEventListener('click',()=>{
+    const name=document.getElementById('save-name').value.trim()||'Untitled';
+    saveQuote(name);document.getElementById('save-modal').hidden=true;
+    // brief visual confirmation
+    const btn=document.getElementById('btn-save');
+    btn.textContent='✓ Saved!';setTimeout(()=>btn.textContent='Save Quote',2000);
+  });
+
+  // Drop zone
+  const dz=document.getElementById('drop-zone'),fi=document.getElementById('file-input');
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>e.preventDefault());
+  dz.addEventListener('dragenter',e=>{e.preventDefault();e.stopPropagation();dz.classList.add('drag-over');});
+  dz.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();});
+  dz.addEventListener('dragleave',e=>{if(!dz.contains(e.relatedTarget))dz.classList.remove('drag-over');});
+  dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('drag-over');if(e.dataTransfer.files.length)processFiles(e.dataTransfer.files);});
+  document.getElementById('btn-browse').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fi.click();});
+  dz.addEventListener('click',e=>{if(e.target.id==='btn-browse'||e.target.closest('#btn-browse'))return;fi.click();});
+  dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();}});
+  fi.addEventListener('change',e=>{if(e.target.files.length)processFiles(e.target.files);});
+  document.getElementById('btn-cancel-import').addEventListener('click',()=>{importAborted=true;resetImport();});
+  document.getElementById('quote-subtotal-input').addEventListener('input',recalculate);
+  document.getElementById('old-rate-pct').addEventListener('input',recalculate);
+
+  // Review modal
+  document.getElementById('btn-reopen-review').addEventListener('click',()=>{
+    if(lastImport) showReviewModal(lastImport.mode, lastImport.items);
+  });
+  document.getElementById('btn-review-apply').addEventListener('click',applyReview);
+  document.getElementById('btn-review-cancel').addEventListener('click',hideReviewModal);
+  document.getElementById('btn-review-close').addEventListener('click',hideReviewModal);
+  document.getElementById('review-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)hideReviewModal();});
+  document.getElementById('review-modal').addEventListener('change',e=>{
+    if(e.target.classList.contains('rinclude')){
+      e.target.closest('.review-item').classList.toggle('ri-excluded',!e.target.checked);
+    }
+    if(e.target.classList.contains('rinclude')||e.target.classList.contains('rcat-sel')){
+      updateSkipWarning();
+    }
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideReviewModal();document.getElementById('save-modal').hidden=true;}});
+
+  // Manual add item
+  document.getElementById('btn-manual-add').addEventListener('click',()=>{
+    const descEl=document.getElementById('manual-desc');
+    const catEl=document.getElementById('manual-cat');
+    const qtyEl=document.getElementById('manual-qty');
+    const desc=descEl.value.trim();
+    const catIdx=parseInt(catEl.value,10);
+    const qty=Math.max(1,parseInt(qtyEl.value,10)||1);
+    if(!desc){descEl.focus();descEl.style.borderColor='var(--red)';setTimeout(()=>descEl.style.borderColor='',1500);return;}
+    if(catIdx<0){catEl.focus();catEl.style.borderColor='var(--red)';setTimeout(()=>catEl.style.borderColor='',1500);return;}
+    const item={tag:null,desc,categoryIndex:catIdx,qty,confidence:'confident'};
+    const rid='m'+Date.now();
+    document.getElementById('review-manual-list').insertAdjacentHTML('beforeend',buildReviewItem(item,rid,true));
+    document.getElementById('review-manual-section').hidden=false;
+    descEl.value='';qtyEl.value='1';catEl.value='-1';
+    descEl.focus();
+    updateSkipWarning();
+  });
+
+  // Product Library — save
+  document.getElementById('btn-save-library').addEventListener('click',()=>{
+    const raw=document.getElementById('product-library-text').value;
+    localStorage.setItem(LIBRARY_KEY,raw);
+    productLib=parseLibraryText(raw);
+    const status=document.getElementById('library-status');
+    status.textContent=`✓ Saved ${productLib.size} entr${productLib.size!==1?'ies':'y'}`;
+    setTimeout(()=>status.textContent='',3000);
+  });
+
+  // Product Library — populate category name reference list
+  const catListEl=document.getElementById('library-cat-list');
+  if(catListEl)catListEl.innerHTML=PRODUCTS.map(p=>`<span style="display:block">${escHtml(p.name)}</span>`).join('');
+
+  // Load library from localStorage on startup
+  loadProductLibrary();
+
+  // PDF.js worker
+  if(typeof pdfjsLib!=='undefined')
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+});
+</script>
+
+<!-- STICKY GRAND TOTAL BAR -->
+<div id="sticky-total-bar">
+  <div class="stb-left">
+    <span class="stb-label">Grand Total</span>
+    <span class="stb-items" id="stb-items">0 items</span>
+  </div>
+  <span class="stb-amount" id="stb-amount">$0.00</span>
+</div>
 </body>
 </html>
